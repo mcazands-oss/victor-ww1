@@ -2038,7 +2038,7 @@ function step(dt){
   if(me.car&&me.car.tank&&me.car.gunner!==me&&state==='play')me.car.turret.rotation.y=yaw-me.car.dir;for(const c of cars)if(c.ai)aiTank(c,dt);
   fenders();
   for(const u of units){
-    u.g.visible=!(u.aboard&&camp)&&!(u.dead>10&&!(tm&&tm.nml))&&Math.hypot(u.x-me.x,u.z-me.z)<(MOBILE?80:130)&&!(u.car&&(u.car.tank&&u.car.gunner!==u||u.car.heli));
+    u.g.visible=!(u.aboard&&camp)&&!(u.dead>10&&!(tm&&tm.nml))&&Math.hypot(u.x-me.x,u.z-me.z)<(MOBILE?80:130)&&!(u.car&&((u.car.tank||u.car.armoured)&&u.car.gunner!==u||u.car.heli));
     if(u===me&&pp&&!me.dead){u.g.visible=false;u.dir=yaw;continue}
     if(u.rag){tumble(u,dt);continue}
     if(u.dead){u.dead+=dt;die(u,dt);continue}
@@ -2087,7 +2087,7 @@ function view(){
     for(const b of solids)if(!b.prop&&ray.intersectBox(b,hit))near=Math.min(near,hit.distanceTo(from));
     if(near<len)cam.position.copy(from).addScaledVector(ray.direction,Math.max(.1,near-.25));
     cam.position.y=Math.max(cam.position.y,gy(cam.position.x,cam.position.z)+.45)}
-  me.g.visible=!(me.dead>10)&&!first&&!seat&&!(me.car&&(me.car.tank&&me.car.gunner!==me||me.car.heli))&&cam.position.distanceTo(new V(me.x,me.y+1.6,me.z))>.8;
+  me.g.visible=!(me.dead>10)&&!first&&!seat&&!(me.car&&((me.car.tank||me.car.armoured)&&me.car.gunner!==me||me.car.heli))&&cam.position.distanceTo(new V(me.x,me.y+1.6,me.z))>.8;
   cam.lookAt(cam.position.clone().add(fwd));
   me.ads=((me.ads||0)+((zoom&&first&&!me.car&&!me.gun?1:0)-(me.ads||0))*.3);if(me.ads<.01)me.ads=0;viewGun((fpv||me.ads>0)&&(state==='play'||state==='pause')&&first&&!me.gun&&!me.ladder&&!me.loot&&!(camp&&(camp.shot||camp.holding)));
   if(quake>.01){cam.position.x+=R(-.35,.35)*quake;cam.position.y+=R(-.35,.35)*quake}
