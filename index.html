@@ -115,7 +115,7 @@ body.touch #menu h1{font-size:min(15vw,18vh,80px)}
 <button class="tb" id="bFire">FIRE</button><button class="tb" id="bJump">JUMP</button><button class="tb" id="bScope">SCOPE</button><button class="tb" id="bLoad">LOAD</button><button class="tb" id="bUse">USE</button><button class="tb" id="bSwap">SWAP</button><button class="tb" id="bSeat">SEAT</button><button class="tb" id="bKnife">KNIFE</button><button class="tb" id="bCrouch">DUCK</button><button class="tb" id="bPause">II</button></div>
 <div id="cine"><div class="bar"></div><div id="cap"></div><div class="bar b">Enter or Space to skip</div><div id="fade"></div></div>
 <div id="wardrobe" style="display:none"><h2>Your soldier</h2><div class="wrap"><canvas id="mirror" width="300" height="420"></canvas><div id="picks"></div></div><button id="done">Done</button></div>
-<div id="chapters" class="screen"><h2>The Last Hundred Days</h2><p>Autumn 1918. Win six battles in any order. Each one gives you something for the last attack.</p><div id="chlist"></div><button id="chback">Back</button></div>
+<div id="chapters" class="screen"><h2>Letters Home</h2><div id="chlist"></div><button id="chback">Back</button></div>
 <div id="card" class="screen"><h2 id="ctitle"></h2><canvas id="cart"></canvas><p id="cbody"></p><button id="cgo">Continue</button><button id="keep">Back to home</button></div>
 <div id="title"></div><button id="skip">Skip ▸</button>
 <div id="use"></div><div id="workbar"><i></i></div>
@@ -162,7 +162,7 @@ body.atsea :is(#bLoad,#bKnife,#bSwap,#bSeat,#bUse){display:none!important}
 <div id="menu">
 <header><h1>VICTOR: THE GREAT WAR</h1>
 <p id="sub">1918. One hundred soldiers. One walks out.</p></header>
-<div id="modes"><button data-d="100 soldiers. Last one standing." id="play">Battle Royale</button><button data-d="Hold the most ground." id="teams">Teams</button><button data-d="Fight street by street." id="jungle">Town Assault</button><button data-d="50 soldiers, one town." id="deep">Town Royale</button><button data-d="Take their trench." id="nml">No Man's Land</button><button data-d="Online with a friend." id="duelb">1v1</button><button data-d="Rocket the U-boats from a blimp." id="sea">Sea Patrol</button><button data-d="Biplanes and triplanes." id="air">Dogfight</button><button data-d="The Last Hundred Days." id="campaign">Campaign</button></div>
+<div id="modes"><button data-d="100 soldiers. Last one standing." id="play">Battle Royale</button><button data-d="Hold the most ground." id="teams">Teams</button><button data-d="Fight street by street." id="jungle">Town Assault</button><button data-d="50 soldiers, one town." id="deep">Town Royale</button><button data-d="Take their trench." id="nml">No Man's Land</button><button data-d="Online with a friend." id="duelb">1v1</button><button data-d="Rocket the U-boats from a blimp." id="sea">Sea Patrol</button><button data-d="Biplanes and triplanes." id="air">Dogfight</button><button data-d="Letters Home. Six chapters." id="campaign">Campaign</button></div>
 <div id="mbar"><label id="namer">Your name <input id="nick" maxlength="16" placeholder="You" autocomplete="off" spellcheck="false"></label><button id="custom">Customize soldier</button><button id="home" style="display:none">Back to home</button><button id="tune">Music: on</button><button id="gore">Blood: on</button><button id="timeb">Time: Day</button></div>
 <p id="how">WASD move · Shift sprint · Space jump<br>Mouse aim · Click fire (cannon in a tank) · Z aim · C crouch · V first / third person · R reload · 1 / 2 swap weapons · Q knife takedown (get close) · F swap car seat (driver / gunner) · walk into a tower ladder to climb · E open doors, use car, tank or cannon<br>Sea Patrol: W/S speed · A/D turn · Space up · Shift down · Click drops a rocket · Z bombsight · M music · Esc pause<br>Red squares are enemy tanks, and they shoot. Shells wreck a car in 3 hits, a tank in 4.<br>Brown crates give ammo, white crates heal. Stay inside the gas ring.<br>Bullets shatter windows. Shells crumble walls. Two ground-floor walls down and the building falls. Ruins topple too.</p>
 </div>
@@ -2036,7 +2036,7 @@ function view(){
   cam.lookAt(cam.position.clone().add(fwd));
   me.ads=((me.ads||0)+((zoom&&first&&!me.car&&!me.gun?1:0)-(me.ads||0))*.3);if(me.ads<.01)me.ads=0;viewGun((fpv||me.ads>0)&&(state==='play'||state==='pause')&&first&&!me.gun&&!me.ladder&&!me.loot&&!(camp&&(camp.shot||camp.holding)));
   if(quake>.01){cam.position.x+=R(-.35,.35)*quake;cam.position.y+=R(-.35,.35)*quake}
-  if(camp&&camp.shot){const{p,at}=camp.shot;cam.position.set(...p);cam.lookAt(...at);me.g.visible=!(camp.scene&&camp.scene.fp);if(quake>.01){cam.position.x+=R(-.3,.3)*quake;cam.position.y+=R(-.3,.3)*quake}if(cam.fov!==55){cam.fov=55;cam.updateProjectionMatrix()}return}
+  if(camp&&camp.shot){const{p,at}=camp.shot;cam.position.set(...p);cam.lookAt(...at);for(const g of[...camp.npcs.map(n=>n.q.g),...units.filter(u=>u!==me).map(u=>u.g)]){const c=g.position.distanceTo(new V(cam.position.x,g.position.y,cam.position.z))<1.7;if(c&&g.visible){g.visible=false;g.userData.hid=1}else if(!c&&g.userData.hid){g.visible=true;g.userData.hid=0}}me.g.visible=!(camp.scene&&camp.scene.fp);if(quake>.01){cam.position.x+=R(-.3,.3)*quake;cam.position.y+=R(-.3,.3)*quake}if(cam.fov!==55){cam.fov=55;cam.updateProjectionMatrix()}return}
   const fov=me.gun?(zoom?35:70):zoom?(me.car?40:24-(me.ads||0)*0+(vm&&vm.visible&&me.ads>.5?20:0)):(touchOn?73:65);if(cam.fov!==fov){cam.fov=fov;cam.updateProjectionMatrix()}
 }
 function fire(){if(sea){seaFire();return}if(tm&&tm.air)return;if(camp&&(camp.scene||camp.holding||camp.bar!==null))return;if(me.rag||me.dust>0)return;if(me.loot)endLoot(me);if(me.stab>0)return;if(me.gun){fireGun();return}if(!me.car&&!me.wpn&&(me.cool>0||me.reload>0)&&!me.mgShot)return;if(me.car){if(me.car.gunner===me)jeepFire();else if(me.car.tank)cannon();else if(me.car.heli)heliGun(me.car);return}view();let d=cam.getWorldDirection(new V);if(touchOn){const t=aimAt(zoom?1.8:3.2);if(t)d=t.dir}const skip=cam.position.distanceTo(new V(me.x,me.y+1.5,me.z)),o=cam.position.clone().addScaledVector(d,skip),at=cast(new THREE.Ray(o,d),160,me).point;if(me.wpn)fireSec(at);else shoot(me,at)}
@@ -2255,8 +2255,9 @@ function heliGun(c){
 function chop(d){try{if(!ac||d>140)return;const n=ac.currentTime,o=ac.createOscillator(),v=ac.createGain();o.type='triangle';o.frequency.setValueAtTime(95,n);o.frequency.exponentialRampToValueAtTime(38,n+.07);v.gain.setValueAtTime(.22*(1-d/140),n);v.gain.exponentialRampToValueAtTime(.001,n+.08);o.connect(v).connect(ac.destination);o.start(n);o.stop(n+.09)}catch(e){}}
 // ───── campaign ─────
 let camp=null;
-const CH_NAMES=['The Tank Yard','The Airfield','The Long Trench','The Field Hospital','Telephone Hill','The Market Town','The Hindenburg Line'];
-const unlock=()=>{};
+const CH_NAMES=['The Road Up','Mud','The Farmhouse','Iron','Eddie','Leave Papers'];
+const unlocked=()=>{try{return Math.max(0,Math.min(5,+localStorage.getItem('victorGWCamp')||0))}catch(e){return 0}};
+const unlock=n=>{try{if(n>unlocked())localStorage.setItem('victorGWCamp',n)}catch(e){}};
 const houseNear=(x,z,gun)=>houses.filter(h=>!gun||h.gun).sort((a,b)=>Math.hypot(a.x-x,a.z-z)-Math.hypot(b.x-x,b.z-z))[0];
 const trenchNear=(x,z)=>{const q=trenches.slice().sort((a,b)=>Math.hypot(a[0]-x,a[1]-z)-Math.hypot(b[0]-x,b[1]-z))[0];return[(q[0]+q[2])/2,(q[1]+q[3])/2]};
 function openSpot(cx,cz,a,b,r=1){for(let i=0;i<300;i++){const q=R(0,6.283),d=R(a,b+(i>150?20:0)),x=cx+Math.sin(q)*d,z=cz+Math.cos(q)*d;if(Math.hypot(x,z)<SIZE-4&&!blocked(x,z,r)&&!inHouse(x,z,6.5))return[x,z]}return[cx,cz]}
@@ -2264,7 +2265,7 @@ function place(x,z,face){if(blocked(x,z,.5))[x,z]=openSpot(x,z,1,8);me.x=x;me.z=
 // people and machines
 function foe(near,a=30,b=45){const[x,z]=openSpot(...near,a,b),u=unit('Enemy soldier',look.side===1?0:1,x,z);u.team=1;u.spare=999;u.nodrive=u.nogun=1e9;const dx=R(-7,7),dz=R(-7,7);u.orders=()=>[me.x+dx,me.z+dz];u.cool=R(2,4);u.far=0;units.push(u);camp.foes.push(u);return u}
 function ally(name,x,z,opt,off){const u=unit(name,look.side,x,z,opt);u.team=0;u.spare=999;u.nodrive=u.nogun=1e9;u.immortal=true;u.orders=()=>[me.x+off[0],me.z+off[1]];units.push(u);return u}
-const eddie=()=>{if(!camp.eddie){const u=ally('Tommy',...openSpot(me.x,me.z,1.5,4),{v:3,hat:look.side},[2.5,-1.5]);camp.eddie=u}return camp.eddie};
+const eddie=()=>{if(!camp.eddie){const u=ally('Eddie',...openSpot(me.x,me.z,1.5,4),{v:3,hat:look.side},[2.5,-1.5]);camp.eddie=u}return camp.eddie};
 function vehicle(near,tankKind,ai,a=6,b=12){const[x,z]=openSpot(...near,a,b,tankKind?3.5:2.5);tankKind?tank(x,z,ai):car(x,z);const c=cars[cars.length-1];c.dir=Math.atan2(me.x-x,me.z-z)+(ai?0:3.14);settle(c,0);if(tankKind&&!ai){c.hp=c.max=12}return c}
 function supplies(x,z,n=4){for(let i=0;i<n;i++)crate(...openSpot(x,z,2,9),i%2===1)}
 function prune(){for(const u of units.filter(u=>u.team===1&&u.dead>14)){scene.remove(u.g);unrig(u.g.userData.rig);units.splice(units.indexOf(u),1)}for(const u of camp.foes)if(u.dead&&!u.counted){u.counted=1;camp.kills++}camp.foes=camp.foes.filter(u=>!u.dead)}
@@ -2290,98 +2291,111 @@ const armour=(text,at,n,o={})=>({text,at,...o,begin(){this.left=n;this.live=[];t
         if(o.house){const x=o.house.x+R(-7,7),z=o.house.z+R(30,40);tank(x,z,true);c=cars[cars.length-1];c.dir=3.14;c.hold=true;settle(c,0)}else c=vehicle([me.x,me.z],true,true,40,60);
         c.hp=c.max=o.hp||3;c.load=5;this.live.push(c)}}
     const gun=o.house&&!o.house.down&&o.house.gun;
-    if(!gun&&!cars.some(c=>c.tank&&!c.ai&&!c.dead)){vehicle([me.x,me.z],true,false,5,10);talk([['Murphy','There is a tank of ours right there. Get in!']])}
+    if(!gun&&!cars.some(c=>c.tank&&!c.ai&&!c.dead)){vehicle([me.x,me.z],true,false,5,10);talk([['Sergeant','There is a tank of ours right there. Get in!']])}
     if(this.live[0])this.at=[this.live[0].x,this.live[0].z];return false}});
 const letter=(title,body,art)=>({text:'',begin(){this.read=false;card(title,body,'Continue',()=>{this.read=true;resume()},art)},tick(){return this.read}});
 const pause_=(text,secs,lines)=>({text,lines,begin(){this.left=secs},tick(dt){return(this.left-=dt)<=0&&!camp.talk.length}});
 
-/* "Liberation": six districts in any order, then the capital */
-let SPOTS=null;
-function patrolSpots(){if(SPOTS)return SPOTS;
-  const pad=(cx,cz)=>{for(let i=0;i<500;i++){const[x,z]=openSpot(cx,cz,0,8+i*.12,3);if(openGround(x,z,6))return[x,z]}return openSpot(cx,cz,0,25,4)};
-  const H=houseNear(60,80),V0=[H.x+1,H.z+9],TRAIL=openSpot(-20,-130,0,20,4),MP=openSpot(-90,-105,0,20,4),AF=pad(115,-65),SIG=pad(20,125),CAP=pad(-70,-150),CLN=openSpot(...V0,5,9,2);
-  const three=(c,a,b)=>[openSpot(...c,a,a+5),openSpot(...c,b,b+5),openSpot(...c,b+7,b+12)];
-  return SPOTS={BASE:pad(-140,35),V0,TRAIL,MP,AF,SIG,CAP,CLN,CAPLZ:pad(-30,-135),
-    MPW:three(MP,2,9),AFH:openSpot(...AF,6,10,4),MEDS:three(CLN,9,15),CABLES:three(SIG,5,10),INF:openSpot(...V0,14,22,1.5)}}
-const near2=(p,r)=>Math.hypot(me.x-p[0],me.z-p[1])<r;
-const liveHeli=()=>cars.find(c=>c.heli&&!c.dead);
-function heliAt(p){let h=cars.find(c=>c.heli&&!c.dead&&Math.hypot(c.x-p[0],c.z-p[1])<30);if(!h){heliPark(...p);h=cars[cars.length-1]}return h}
-function jeepNear(){let c=cars.find(c=>isJeep(c)&&Math.hypot(c.x-me.x,c.z-me.z)<30);if(!c){c=vehicle([me.x,me.z],false,false,4,9);c.hp=c.max=9}return c}
-const board=(text,at)=>({text,at,begin(){this.h=heliAt(at);this.at=[this.h.x,this.h.z]},tick(){if(!liveHeli())this.h=heliAt(at);return!!(me.car&&me.car.heli)}});
-const fly=(text,to,o={})=>({text,at:to,...o,begin(){if(!me.car||!me.car.heli)heliAt([me.x,me.z])},
-  tick(){if(!liveHeli())heliAt(openSpot(me.x,me.z,6,12,4));return near2(to,16)&&(!me.car||me.car.heli&&me.car.alt<1.2)}});
-const getOut=text=>({text,tick(){return!me.car}});
-const rideJeep=text=>({text,begin(){const c=jeepNear();this.at=[c.x,c.z]},tick(){jeepNear();return!!(me.car&&isJeep(me.car))}});
-/* the night attack on the firebase: they come across no man's land */
-const assault=(text,total,o={})=>({text,...o,begin(){this.sent=0;this.wait=2},
-  tick(dt){const alive=camp.foes.filter(u=>!u.dead).length;this.wait-=dt;
-    if(this.sent<total&&this.wait<=0&&alive<8){const n=Math.min(4,total-this.sent);for(let i=0;i<n;i++){const u=foe([0,0],1,2);u.x=R(-62,-48);u.z=R(342,378);u.y=gy(u.x,u.z)}this.sent+=n;this.wait=11}
-    for(const u of camp.foes)u.far=0;this.count=`${total-this.sent+alive} left`;return this.sent>=total&&!alive}});
-const hatch=g=>{cyl(.9,.9,.08,0x14100c,0,.06,0,g,12);box(1.2,.09,1.2,0x5a4430,.9,.16,.2,g).rotation.z=.25;const c=new THREE.Group();g.add(c);for(let i=0;i<3;i++)cyl(.08,.08,.4,0xa8382c,-.16+i*.16,.3,0,c,8);c.visible=false;g.userData.charge=c};
-const ammoStack=g=>{for(const[x,y,z]of[[0,.25,0],[.9,.25,.15],[.4,.75,.05]]){box(.85,.48,.55,0x5d6350,x,y,z,g);box(.87,.06,.57,0x3c4030,x,y+.18,z,g)}};
-function patrolTeam(){camp.mates=[ally('Bell',...openSpot(me.x,me.z,1.5,4),{v:1,hat:0},[2.5,-2]),ally('Murphy',...openSpot(me.x,me.z,1.5,4),{v:2,hat:0},[-2.5,-2])]}
-/* the team rides in the helo with you, and smoke marks the pickup */
-function patrolTick(dt){const up=!!(me.car&&me.car.heli);
-  for(const u of camp.mates||[]){if(up){u.aboard=true;u.x=me.x;u.z=me.z;u.y=me.y;u.g.visible=false;u.cool=2}
-    else if(u.aboard){u.aboard=false;[u.x,u.z]=openSpot(me.x,me.z,2.5,5);u.y=gy(u.x,u.z);u.g.visible=true}}
-  if(camp.smoke&&Math.random()<dt*14){const[x,z]=camp.smoke;bit(...ball(R(.4,.9),0x7fbf4a,.6),new V(x+R(-.4,.4),gy(x,z)+.4,z+R(-.4,.4)),new V(R(-.6,.9),R(2,4),R(-.6,.6)),R(1.6,3),.9,0)}}
-const REWARD=['Tank','Armoured car','2 allies','Full heal','Weak defence','1 ally + supplies'];
-const REWARD_LONG=['A tank is waiting for you at the final assault.','An armoured car is waiting for you at the final assault.','Two more soldiers fight beside you in the final assault.','You are back at full health at every objective in the final assault.','The last line\'s defenders are weaker in the final assault.','One more soldier and extra supplies join you in the final assault.'];
-const libDone=()=>{try{const a=JSON.parse(localStorage.getItem('victorGWLib')||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}};
-const libMark=n=>{try{const a=libDone();if(!a.includes(n)){a.push(n);localStorage.setItem('victorGWLib',JSON.stringify(a))}}catch(e){}};
-const perks=()=>{const d=libDone();return{tank:d.includes(0),heli:d.includes(1),allies:d.includes(2)?2:0,medic:d.includes(3),jam:d.includes(4),scout:d.includes(5)}};
-const extraAllies=n=>{for(let i=0;i<n;i++){const u=ally(['Cole','Marsh','Pike'][i%3],...openSpot(me.x,me.z,2,5),{v:i%4,hat:0},[R(-3,3),R(-3,-1)]);camp.mates.push(u)}};
 function chapters(n){
-  const{BASE,V0,TRAIL,MP,AF,SIG,CAP,CLN,CAPLZ,MPW,AFH,MEDS,CABLES,INF}=patrolSpots(),say2=(who,text)=>[who,text];
-  if(n===0)return{name:'The Tank Yard',start:openSpot(...MP,34,44),beats:[
-    goal('Reach the tank yard',MP,{r:13,lines:[say2('Captain Hale','The Germans keep their A7Vs in the yard ahead. Take it from them.')]}),
-    clear('Clear the yard guards',MP,8,{a:10,b:24}),
-    armour('Two tanks roll out. Take ours and stop them',MP,2,{lines:[say2('Murphy','Tanks! Get in ours!')]}),
-    work('Cut the fuel lines so no more roll out',()=>MPW,3,{verb:'Cut the line',make:fuelLineProp,done(w){ignite(w.p)},press:{at:MP,first:9,every:13,size:2,cap:4}}),
-    pause_('Tank yard taken',9,[say2('Captain Hale','One down. You will have a tank of your own for the last push.')])]};
-  if(n===1)return{name:'The Airfield',start:openSpot(...AF,36,46),beats:[
-    goal('Reach the airfield',AF,{r:13,lines:[say2('Captain Hale','There is an armoured car behind the last hangar with a dry tank. We need it.')]}),
-    clear('Clear the airfield guards',AF,9,{a:10,b:24}),
-    wave('Reinforcements are landing. Hold the field',AF,8,{size:3,lines:[say2('Bell','More of them coming across the field!')]}),
-    work('Refuel the armoured car',()=>[AFH],4,{verb:'Refuel',make:bowser,press:{at:AF,first:7,every:11,size:2,cap:4}}),
-    pause_('Airfield taken',9,[say2('Captain Hale','The armoured car is yours for the last attack.')])]};
-  if(n===2)return{name:'The Long Trench',start:[-100,357],beats:[
-    {...pause_('The trench, after dark',8,[say2('Captain Hale','They want this trench back tonight. Hold it, and the road east is ours.')]),night:1},
-    {text:'Climb an observation tower',at:[-92,334.4],night:1,begin(){if(towers.every(T=>T.down||T.x>0))towerUp()},tick(){return me.y>3||towers.every(T=>T.down||T.x>0)}},
-    {...assault('Shoot the attackers before they reach the wire',12),night:1},
-    {...flareJob('Come down and fire the flares',()=>[[-99,353],[-97,372],[-108,362]]),night:1,lines:[say2('Bell','I cannot see them! Light it up!')]},
-    {...assault('Hold the trench',16),night:1,lines:[say2('Murphy','Here comes the rest of them!')]},
-    {...pause_('First light',9,[say2('Captain Hale','The trench held. Two more men are joining your section.')]),night:.15}]};
-  if(n===3)return{name:'The Field Hospital',start:openSpot(...V0,42,52),beats:[
-    goal('Reach the field hospital',CLN,{r:9,lines:[say2('Captain Hale','The hospital is full and raiders are taking its supplies. Get down there.')]}),
-    raiders('Stop the raiders taking the medical crates',5,()=>MEDS,{takes:9,lines:[say2('Bell','Do not let them reach the crates!')]}),
-    work('Restock the hospital shelves',()=>MEDS,3,{verb:'Restock',make:shelfProp,done(w){w.g.userData.stock.visible=true}}),
-    wave('They attack the hospital. Defend it',CLN,8,{size:3,cap:6,lines:[say2('Bell','They are coming! Keep them off the wounded!')]}),
-    pause_('Hospital safe',9,[say2('Captain Hale','The doctors will come forward with you. Good work.')])]};
-  if(n===4)return{name:'Telephone Hill',start:openSpot(...SIG,40,52),beats:[
-    rideJeep('Take the car (E). Murphy takes the gun'),
-    goal('Drive up to Telephone Hill',SIG,{r:12,car:true,lines:[say2('Captain Hale','Every order they send runs through the wires on that hill. Cut them.')]}),
-    clear('Clear the guards at the wireless mast',SIG,9,{a:12,b:28}),
-    work('Cut the three telephone cables',()=>CABLES,3,{verb:'Cut the cable',make:jammer,done(w){const u=w.g.userData;u.lamp.material=new THREE.MeshBasicMaterial({color:0x222222});u.cut.visible=true},press:{at:SIG,first:8,every:12,size:2,cap:4}}),
-    hold('Hold the hill until relieved',SIG,35,{r:20,every:12,size:3,cap:6}),
-    pause_('Telephone Hill taken',9,[say2('Captain Hale','Their commanders cannot talk to each other. The last line will be confused.')])]};
-  if(n===5)return{name:'The Market Town',start:openSpot(...V0,30,40),beats:[
-    goal('Enter the market town',V0,{r:12,lines:[say2('Captain Hale','A French schoolteacher has been watching their guns for us. Find her before they do.')]}),
-    clear('Clear the streets',V0,9,{a:10,b:24}),
-    goal('Find the schoolteacher',INF,{r:5,begin(){const h=folk(0,INF[0],INF[1]);h.name='Madame Roux';camp.inf=h},lines:[say2('Bell','Somebody is waving from that doorway.')]}),
-    pause_('Madame Roux talks',12,[say2('Madame Roux','The guard on the line changes at dawn. I know the paths, and I can get supplies to your men.'),say2('Murphy','That is worth more than a tank.')]),
-    wave('They close in. Hold the market',V0,8,{size:4,cap:7,lines:[say2('Murphy','They found her! Cover the doorway!')]}),
-    pause_('Market town free',9,[say2('Madame Roux','My cousin will guide you to the line. And I will send what we have.')])]};
-  const P=perks(),first={text:'',begin(){this.left=11;const L=[say2('Captain Hale','This is it. Everything we took is behind us.')];for(const[k,t]of[[P.tank,'You have your tank.'],[P.heli,'You have the armoured car.'],[P.allies,'You have two extra soldiers.'],[P.medic,'The doctors patch you up at every step.'],[P.jam,'Their commanders cannot talk to each other.'],[P.scout,'Madame Roux sent supplies and a guide.']])if(k)L.push(say2('Captain Hale',t));this.lines=L;
-      if(P.allies)extraAllies(2);if(P.scout){extraAllies(1);supplies(me.x,me.z,6)}if(P.tank)vehicle([me.x,me.z],true,false,6,11);if(P.heli){armouredCar(...openSpot(me.x,me.z,6,11,2.5));const c=cars[cars.length-1];c.hp=c.max=9;settle(c,0)}},tick(dt){return(this.left-=dt)<=0&&!camp.talk.length}};
-  const go=[goal('Advance on the Hindenburg Line',CAPLZ,{r:13,car:!!P.tank&&false,lines:[say2('Captain Hale','The road is open. Move on the chateau.')]})];
-  const beats=[first,...go,
-    clear('Break through the outer line',CAP,P.jam?6:10,{a:14,b:28}),
-    armour('Their tanks hold the road. Use yours',CAP,P.jam?1:2,{lines:[say2('Murphy','Tank on the road!')]}),
-    wave('The chateau guard fights back',CAP,P.jam?8:12,{size:4,cap:7,lines:[say2('Bell','This is their last stand!')]}),
-    hold('Raise the flag over the chateau',CAP,40,{r:22,every:12,size:3,cap:7}),
-    pause_('Eleven o\'clock',11,[say2('Captain Hale','Listen. The guns have stopped.'),say2('Bell','I had forgotten what quiet sounds like.'),say2('Murphy','Nobody gets left out here.')])];
-  return{name:'The Hindenburg Line',start:openSpot(...BASE,7,12),beats:beats.map(b=>({...b,begin(){P.medic&&(me.hp=100);b.begin&&b.begin.call(this)}}))};
+  const H1=houseNear(60,45),H2=houseNear(-70,-40,true),H4=houseNear(-95,45),T1=NMC?[nmTx(360,-1)+1.5,360]:trenchNear(-55,60),T2=NMC?[nmTx(372,1)-1.5,372]:trenchNear(65,-70),front=h=>[h.x+1,h.z+8],DUMP=openSpot(...T1,55,70),GUN=openSpot(...T1,4,9),GF=Math.atan2(GUN[0]-T1[0],GUN[1]-T1[1]),PIN=camp.pin||(camp.pin=openSpot(...T1,17,23)),FLARES=[openSpot(...T1,6,10),openSpot(...T1,11,16),openSpot(...T1,8,13)],
+    WIRE=[-1,0,1].map(i=>openSpot(T2[0]+i*7,T2[1]+9,0,4)),CHARGES=[[90,-14],[88,-5],[92,4]],WOUND=[openSpot(-90,40,17,22),openSpot(-90,40,17,24)],MEDS=[openSpot(-90,40,22,28),openSpot(-90,40,18,26)];
+  if(n===0)return{name:'Chapter 1 · The Road Up',start:[TX-4.5,TZ-2],beats:[
+    {...sitting([['You','France, 1917. Dear Rose, the lorry takes us up to the line tonight.'],['You','I keep your photograph in my breast pocket. Lily is squinting at the sun.'],['You','I am trying not to think how far away you are.']]),then(){camp.pending=true;startIntro();lock()}},
+    clear('Fight off the rest of the ambush',[TX-4,TZ],4,{lines:[['You','Anyone? Answer me!'],['You','All gone. And more of them coming.']]}),
+    goal('Get to the house up the road',front(H1),{lines:[['You','There is a house. I need walls around me.']]}),
+    work('Board up the house before they come',()=>[[H1.x,H1.z+5.1],[H1.x+3.1,H1.z+5.1],[H1.x-3.1,H1.z+5.1]],5,{night:.75,verb:'Hammer up planks',r:2.9,make:planks,step:showPlanks,press:{at:front(H1),first:12,every:15,size:2,cap:3,ang:0},lines:[['You','It will be dark soon. Boards over that door and those windows.']]}),
+    {...wave('Beat off the night attack',front(H1),8,{size:3,ang:0}),night:1,lines:[['You','Here they come. I can barely see them.']]},
+    {...raiders('Stop the men with torches!',4,()=>[[H1.x-3.4,H1.z+6.2],[H1.x+3.4,H1.z+6.2],[H1.x,H1.z+6.2]],{kit:torch,ang:0,every:10,takes:5,fail:p=>{ignite(p);talk([['You','The wall is alight!']])}}),night:1,lines:[['You','Torches. They mean to burn me out.']]},
+    {...douse('Put out the fires',()=>[[H1.x+3.4,H1.z+6.2],[H1.x-3.4,H1.z+6.2]]),night:1,lines:[['You','If this place burns, I burn with it.']]},
+    {...wave('Hold until the last of them give up',front(H1),9,{size:3}),night:1,lines:[['You','If I get through tonight, Rose, I will never complain about the leaking roof again.']]},
+    goal('Walk west to No Man\'s Land',T1,{night:1,lines:[['You','Our lines are west of here, past No Man\'s Land. Keep moving.']],then(){startChapter(1)}}),
+    clear('Break through the enemy patrol',T1,5,{night:.85}),
+    {...handOver([['Sergeant','Good lord. You walked here from that lorry?'],['Sergeant','Get some tea in you.']],mug,10),night:.5},
+    sitting([['You','Dear Rose, there was trouble on the road. I am all right.'],['You','Tell Lily her daddy will be home by Christmas.']])]};
+  if(n===1)return{name:'Chapter 2 · Mud',start:T1,beats:[
+    pause_('Listen to Eddie',24,[['Eddie','Name is Eddie. You look like someone who left a nice kitchen behind.'],['Eddie','My mum does a stew on Sundays. Dumplings as big as your fist.'],['You','My wife burns everything. I would give a month of pay to smell it.'],['Eddie','Ha! Eyes up. Something is moving out there.']]),
+    mgun('Man the machine gun and stop the charge',GUN,GF,9,{lines:[['Sergeant','You, on the gun! Hold the trigger and sweep them.']]}),
+    wave('Some got close. Finish them',T1,6,{size:3}),
+    goal('Fetch ammunition from the dump',DUMP,{begin(){ammo(DUMP)},lines:[['Sergeant','We are nearly dry. The dump is back there. Run.'],['Eddie','I will mind your tea.']]}),
+    {...goal('Carry the ammunition back to the trench',T1),begin(){carry(true)},after(){carry(false)}},
+    sitting([['You','A letter. There is a drawing folded inside.'],['You','Rose says the tall one is me, and I am smiling because I am home.']],drawing,7),
+    {...wave('Eddie is pinned down. Clear the men around him',PIN,8,{size:3,start(){eddieDown()}}),noEddie:true,lines:[['Eddie','I went for a look! Bad idea! Get over here!']]},
+    {...haul('Drag Eddie back to the trench',()=>[PIN],()=>T1,{verb:'Grab Eddie by the collar',make:()=>eddieDown(),take(){},move(s){dragged(s.g)},drop(){camp.downed.forEach(q=>q.g.visible=false);camp.eddie=null;eddie()},press:{at:T1,first:3,every:11,size:2,cap:4}}),noEddie:true,lines:[['Eddie','Mind the coat. It is my good one.']]},
+    wave('They are following you in. Hold the trench',T1,8,{size:3,lines:[['Eddie','That is a good picture you have. Keep it dry.']]}),
+    {...pause_('Catch your breath',18,[['Eddie','You think they remember what we sound like? Back home?'],['You','I am starting to forget how she laughs.'],['Eddie','Then we had better get you back to hear it.']]),night:.6},
+    {...flareJob('Night attack. Fire the flares so you can see them',()=>FLARES),night:1,press:{at:T1,first:9,every:14,size:2,cap:3},lines:[['Sergeant','Cannot see a thing. Get those flares up!']]},
+    {...wave('Fight them off in the flare light',T1,9,{size:3}),night:1,shelling:true},
+    {...flareJob('The flares are dying. Send up more',()=>FLARES.slice(0,2)),night:1,press:{at:T1,first:5,every:12,size:2,cap:4}},
+    {...wave('They are rushing the trench!',T1,9,{size:4,cap:6,every:10}),night:1,lines:[['Eddie','Stay by me! Do not let them over the lip!']]},
+    {...pause_('Quiet again',9,[['Eddie','Still here? Good. So am I.']]),night:1}]};
+  if(n===2)return{name:'Chapter 3 · The Farmhouse',start:openSpot(...front(H2),55,70),eddie:true,toys:H2,beats:[
+    goal('Advance to the farmhouse',front(H2),{r:9,lines:[['Eddie','Orders are to take that farmhouse.'],['Eddie','Someone lived there until very recently.']]}),
+    clear('Clear the soldiers around the house',front(H2),7,{a:10,b:30}),
+    goal('Search the house (E opens the door)',[H2.x+1,H2.z+1],{r:3,lines:[['Eddie','Have a look inside. I will watch the road.']]}),
+    act([['You','A wooden horse. Somebody made that by hand.'],['You','And a little pair of shoes by the stove.'],['You','Lily has shoes that size. Had. She will have grown.']],14,{
+      run(dt,k){const{x,z}=H2;me.g.position.x=x+.9;me.g.position.z=z+1.9;me.x=x+.9;me.z=z+1.9;me.y=0;me.g.position.y=0;me.g.rotation.y=-1.5708;kneelMe();camp.horse.rotation.z=Math.sin(k*2.6)*.16*Math.max(.25,1-k/14);
+        if(k<5.5)shot([x+.9-k*.12,1.75,z+3.45],[x-1.9,.55,z+1.3]);else shot([x-.35,1.15-Math.min(.3,(k-5.5)*.08),z+3.35],[x-1.2,.12,z+2.15])}}),
+    goal('Go upstairs (stairs are at the back)',[H2.x+1,H2.z+1],{r:4,up:true}),
+    act([['You','A family I will never meet. A father, a mother, a little one.'],['You','I hope they got out.']],8,{run(dt,k){const{x,z}=H2;me.x=x+3;me.z=z+2.8;me.y=0;me.g.position.set(me.x,0,me.z);me.g.rotation.y=-.97;me.rifle.visible=false;me.arms[1].rotation.set(-1.9,0,0);me.arms[0].rotation.set(0,0,0);const d=Math.max(1.35,2.3-k*.12);shot([x+.8+k*.03,1.8,z+3.76-d],[x+1.85,1.62,z+3.76])}}),
+    wave('Attack from the road! Take the front windows',front(H2),8,{size:3,ang:0,lines:[['Eddie','Here they come! Use the windows!']]}),
+    raiders('Torches round the back! Stop them',4,()=>[[H2.x-2.5,H2.z-6.2],[H2.x+3,H2.z-6.2]],{kit:torch,ang:3.1416,every:9,takes:6,fail:p=>{ignite(p);talk([['Eddie','Fire at the back wall!']])},lines:[['Eddie','They are going round the back with fire!']]}),
+    douse('Put out the fires round the house',()=>[[H2.x-2.5,H2.z-6.2],[H2.x+6.3,H2.z+1]]),
+    wave('Now from the east side!',[H2.x+8,H2.z],8,{size:3,ang:1.5708,lines:[['Eddie','East side! East side!']]}),
+    work('Barricade the front before the next push',()=>[[H2.x,H2.z+5.1],[H2.x+3.1,H2.z+5.1]],5,{verb:'Hammer up planks',r:2.9,make:planks,step:showPlanks,press:{at:front(H2),first:6,every:13,size:2,cap:4}}),
+    wave('Last of the infantry',front(H2),9,{size:3,cap:6}),
+    armour('Tank! Man the window cannon upstairs',front(H2),1,{house:H2,hp:3,lines:[['Eddie','Tank on the road! That gun at the front window, go!']]}),
+    pause_('The road is quiet',14,[['Eddie','Somebody will come home to this house one day.'],['You','I hope they find it standing.']])]};
+  if(n===3)return{name:'Chapter 4 · Iron',start:T2,eddie:true,sgt:T2,beats:[
+    sitting([['Rose','Lily asks every night when you are coming back.'],['Rose','I tell her soon. Last night she asked me what soon means.'],['Rose','I did not know what to say. All my love.']]),
+    work('The wire is flattened. String it back up',()=>WIRE,6,{verb:'Repair the wire',make:wire,step(w,k){w.g.children[3].scale.y=.2+.8*k},press:{at:T2,first:14,every:15,size:2,cap:3},lines:[['Eddie','You have gone quiet. Letter?'],['You','She asked what soon means.']]}),
+    raiders('Wire cutters! Shoot them before they get through',6,()=>WIRE,{every:7,takes:6,fail(p){talk([['Sergeant','They are through the wire!']]);squad(p,2,undefined,10,18)}}),
+    wave('They found the gap. Hold the line',T2,8,{size:3}),
+    goal('Reach the abandoned tank and get in (E)',function(){return[camp.spare.x,camp.spare.z]},{r:6,car:true,begin(){camp.spare=vehicle([me.x,me.z],true,false,35,45)},lines:[['Sergeant','Enemy armour! There is a tank of ours sitting empty. Move!']]}),
+    armour('Destroy the enemy tanks',T2,4,{hp:3,lines:[['Eddie','Four of them! Show them how it is done!']]}),
+    goal('Push forward to the crossroads',[90,-30],{r:9,begin(){NMC=false;if(NMG)NMG.visible=false;const p=openSpot(90,-30,38,46);place(p[0],p[1],[90,-30]);if(camp.eddie){const e=camp.eddie,q=openSpot(p[0],p[1],2,4);e.x=q[0];e.z=q[1];e.y=gy(q[0],q[1]);e.g.position.set(e.x,e.y,e.z)}}}),
+    work('Lay charges on the road',()=>CHARGES,5.5,{verb:'Set the charge',make:charge,done(w){w.g.children[0].visible=true},press:{at:[90,-30],first:6,every:13,size:2,cap:4},shelling:true,lines:[['Sergeant','More of them coming up that road. We blow it.']]}),
+    wave('Protect the charges',[90,-30],9,{size:3,ang:0}),
+    work('Light the fuse',()=>[spotAt(90,-45)],3,{verb:'Light the fuse',make:g=>{box(.4,.3,.3,0x4a3a24,0,.18,0,g);box(.06,.4,.06,0x2a2a26,0,.5,0,g);box(.34,.06,.08,0x2a2a26,0,.7,0,g)}}),
+    act([['Eddie','Heads down!'],['Eddie','Ha! Nobody is walking up that road now.']],7,{begin(){this.n=0},run(dt,k){shot([me.x+7,gy(me.x,me.z)+7,me.z-10],[90,1,-18]);if(k>1.5+this.n*.35&&this.n<CHARGES.length*2){const p=CHARGES[this.n%CHARGES.length];this.n++;explode(new V(p[0]+R(-1.5,1.5),gy(...p)+.3,p[1]+R(-1.5,1.5)),null);quake=1;camp.objs.forEach(o=>{if(Math.hypot(o.position.x-p[0],o.position.z-p[1])<1)o.visible=false})}kneelMe()}}),
+    armour('Two more tanks. Finish it',[90,-30],2,{hp:3}),
+    {...pause_('Night falls',18,[['Eddie','When this is done you are all coming to mine for stew.'],['You','Even Lily?'],['Eddie','Especially Lily. Mum will spoil her rotten.']]),night:1}]};
+  if(n===4)return{name:'Chapter 5 · Eddie',start:[30,-90],beats:[
+    shellScene(),
+    goal('Get into the car to carry Eddie (E)',function(){return[camp.car.x,camp.car.z]},{r:5,car:true,begin(){if(!camp.hurt)lay();camp.car=ride_()}}),
+    ...[[30,30],[90,30],[90,90],[30,90],[-30,90],[-90,90],[-90,40]].map((p,i)=>goal(i<6?'Drive Eddie to the aid station':'Pull up at the aid station',p,{r:10,car:true,shells:i<6,
+      begin(){if(!camp.car||camp.car.dead)camp.car=ride_();camp.carry=true;if(i===6)aid();if(i===6)camp.carry=true;if(i%2)for(let k=0;k<3;k++)foe(p,6,16)},
+      lines:[[['Eddie','Drive. Do not look back here. Drive.']],[['Eddie','Mum does the dumplings... with parsley.']],[['You','Stay awake, Eddie. Tell me about the stew.']],[['Eddie','Sunday. The kitchen window all steamed up.']],[['You','Nearly there. Nearly there!']],[['Eddie','You drive worse than my mum.']],[]][i]})),
+    {...haul('Bring the other wounded to the tent',()=>WOUND,()=>[-93,47],{verb:'Drag him to safety',make:(p,i)=>wounded(p,i),take(){},move(s){dragged(s.g)},drop(s){lie(s.g,-99.5-s.i*1.2,48,0)},press:{at:[-90,40],first:8,every:14,size:2,cap:3},start(){camp.carry=false;aid();supplies(-90,40,4)}}),lines:[['Doctor','I have him. There are two more lying out there. Fetch them!']]},
+    {...wave('Keep them off the tent',[-90,40],8,{size:3,start(){aid()}}),lines:[['Doctor','Keep them off this tent.']]},
+    {...haul('Fetch the doctor his supplies',()=>MEDS,()=>[-94,47],{verb:'Pick up the medical box',make:medbox,take:takeBox,drop:dropBox,press:{at:[-90,40],first:6,every:12,size:2,cap:4},start(){aid()}}),shelling:true,lines:[['Doctor','Morphine and dressings. Without them he has no chance.']]},
+    {...wave('Hold while the doctor works',[-90,40],9,{size:3,start(){aid()}}),lines:[['Eddie','Do not... let them in.']]},
+    {...goal('Go in to Eddie',[-95,45],{r:5}),begin(){aid()}},
+    vigil(),
+    goal('Walk back to the road',[-30,30],{r:7,lines:[['You','He wanted Lily to taste that stew.'],['You','I want to go home. God, I want to go home.']]}),
+    work('Signal the relief column',()=>[spotAt(-24,36)],6,{verb:'Work the signal lamp',make:g=>{box(.12,1.1,.12,0x3a3026,0,.55,0,g);box(.42,.42,.3,0x3c3e36,0,1.3,0,g);cyl(.15,.15,.05,0xfff0b0,0,1.3,.17,g,12).rotation.x=1.5708},step(w){w.g.children[2].visible=Math.sin(camp.time*14)>0},press:{at:[-30,30],first:5,every:12,size:2,cap:4}}),
+    wave('They saw the lamp. Hold the road',[-30,30],8,{size:3}),
+    relief('Guard the relief lorry up the road',[-30,30]),
+    sitting([['You','Dear Mrs. Carter, you do not know me. I served beside your Eddie.'],['You','He talked about your cooking from the first minute I met him.'],['You','He asked me to tell you he was not scared.']])]};
+  const V0=front(H4);
+  return{name:'Chapter 6 · Leave Papers',start:openSpot(...V0,45,60),village:[V0,H4],beats:[
+    handOver([['Sergeant','Your leave is approved. Ten days. The train is Friday.'],['You','Friday. That is two days.'],['Sergeant','One job first. The families here need time to get out.']],papers,12),
+    goal('Get to the village',V0,{r:9,lines:[['You','Two days, Rose. Two days.']]}),
+    act([['Sergeant','There is one lorry for the families. Look at them.'],['Sergeant','They will throw everything at us. Hold this street until it is loaded.']],10,{run(dt,k){const L=camp.lorry;shot([L.x+(10-k*.2)*L.side,gy(L.x,L.z)+3.3,L.z+2],[L.x+.5,gy(L.x,L.z)+1.4,L.z-2.5])}}),
+    {...escort('Walk the families to the lorry',0,3),lines:[['Sergeant','They will not move without a soldier beside them. Walk them over.']]},
+    wave('Defend the street',V0,8,{size:3,shelling:true,lines:[['You','I can see the kitchen. The blue jug. Keep your head down.']]}),
+    {...work('Gas! Get masks on the families',()=>[0,1,2].map(i=>[H4.x-3.6+i*3.4,H4.z+6.4]),2.6,{verb:'Fit a gas mask',r:2.2,start(){boarded(3);const L=camp.lorry;this.fam=[3,4,5].map(i=>L.people[i]||villager(i));this.fam.forEach((n,i)=>{n.q.g.position.set(H4.x-3.6+i*3.4,gy(H4.x,H4.z+6),H4.z+5.5);n.q.body.position.y=-.3;n.speed=0});mask(true);camp.clouds=[];gasAt(H4.x,H4.z+8,9)},
+      done(w){const i=this.s.indexOf(w),n=this.fam[i];ell(n.q.body,.12,0x6a6a4a,0,1.8,.1,1,1,.8);[-.045,.045].forEach(x=>ell(n.q.body,.032,0x101414,x,1.84,.2,1,1,.5,8));n.speed=2;toLorry(n)},press:{at:V0,first:5,every:12,size:2,cap:4}}),lines:[['Sergeant','Gas! Masks on! Do the families first!']]},
+    {...wave('Hold them off in the gas',V0,9,{size:3,start(){boarded(6);mask(true);camp.clouds=[];gasAt(H4.x,H4.z+10,10);gasAt(V0[0]+10,V0[1]+6,8)}}),after(){camp.clouds=[];mask(false)}},
+    {...escort('The last family is hiding. Bring them out',6,2),lines:[['Sergeant','Two more in that house! Then we go!']]},
+    work('The engine will not start. Fix it',()=>{const L=camp.lorry;return[[L.x+2.2*L.side,L.z+2.6]]},9,{verb:'Repair the engine',r:2.8,start(){boarded(8)},make:g=>{box(.5,.22,.3,0x7a2a20,0,.12,0,g);box(.4,.04,.05,0x9a9c96,.1,.26,0,g)},step(w){const L=camp.lorry;if(Math.random()<.1)bit(...ball(R(.2,.4),0x55524c,.45),new V(L.x,gy(L.x,L.z)+2,L.z+2.6),new V(R(-.3,.3),R(.6,1.1),R(-.3,.3)),1.4,.6,0)},press:{at:V0,first:3,every:9,size:2,cap:5},shelling:true}),
+    {...armour('Tank! Take ours and stop it before it hits the lorry',V0,1,{hp:4}),lines:[['Sergeant','Tank! Take that one of ours and knock it out!']]},
+    work('Crank the engine',()=>{const L=camp.lorry;return[[L.x+.1,L.z+5]]},7,{verb:'Turn the crank',r:3,make:g=>box(.1,.1,.4,0x55564e,0,.7,-.5,g),press:{at:V0,first:2,every:8,size:3,cap:6},shelling:true,start(){boarded(8)},lines:[['Sergeant','Nearly there! Swing that handle!']]}),
+    wave('Clear the road for the lorry',V0,8,{size:4,cap:6,start(){boarded(8)}}),
+    depart(V0),
+    {text:'Fight',at:V0,begin(){this.k=0;this.n=0;camp.immortal=true;for(let i=0;i<4;i++)foe(V0,22,32)},
+      tick(dt){this.k+=dt;if(this.n===0&&this.k>3){this.n=1;wound(1);talk([['You','Get up. Keep fighting.']])}
+        if(this.n===1&&this.k>22){this.n=2;wound(2);for(let i=0;i<3;i++)foe(V0,18,28);talk([['You','Again... Rose, I cannot feel my side.']])}
+        if(this.n===2&&this.k>42){this.n=3;wound(3);finaleStart(H4)}return false}}]}
 }
 function eddieDown(){if(camp.eddie){const u=camp.eddie;scene.remove(u.g);unrig(u.g.userData.rig);units.splice(units.indexOf(u),1);camp.eddie=null}let q=camp.down;if(!q||!camp.downed.includes(q)){const T=trenchNear(-55,60);q=camp.down=wounded(camp.pin||(camp.pin=openSpot(...T,17,23)),3,look.side)}return q}
 function ride_(){const c=vehicle([me.x,me.z],false,false,4,9);c.hp=c.max=9;return c}
@@ -2389,7 +2403,7 @@ function lay(at){ // Tex, hurt, lying on the ground
   if(!camp.hurt){const q=soldier(look.side,{v:3,hat:4});rigs.delete(q);rigs.add(q);camp.hurt=q}
   const q=camp.hurt;if(q.doll)standUp(q);const[x,z]=at||openSpot(me.x,me.z,2.5,4);q.dead=true;q.g.position.set(x,gy(x,z),z);q.g.rotation.set(0,1.2,0);limp(q,new V(0,0,0),1);for(let i=0;i<90;i++)flop(q,.05)
 }
-function seatEddie(c){const q=camp.hurt;if(!q)return;if(q.doll)standUp(q);c.g.updateMatrixWorld(true);q.g.position.copy(c.g.localToWorld(new V(.45,.32,-1.3)));q.g.quaternion.copy(c.g.quaternion);q.legs.forEach(l=>l.rotation.x=-1.4);q.body.rotation.x=-.3;q.rifle.visible=false}
+function seatEddie(c){const q=camp.hurt;if(!q)return;if(q.doll)standUp(q);c.g.updateMatrixWorld(true);q.g.position.copy(c.g.localToWorld(c.armoured?new V(0,1.0,-1.15):new V(.45,.32,-1.3)));q.g.quaternion.copy(c.g.quaternion);q.legs.forEach(l=>l.rotation.x=-1.4);q.body.rotation.x=-.3;q.rifle.visible=false}
 function drawing(g,w,h){g.fillStyle='#efe6cf';g.fillRect(0,0,w,h);g.lineWidth=4;g.lineCap='round';const L=(c,...p)=>{g.strokeStyle=c;g.beginPath();for(let i=0;i<p.length;i+=2)g[i?'lineTo':'moveTo'](p[i]+R(-2,2),p[i+1]+R(-2,2));g.stroke()};
   L('#3a7a3a',5,205,100,198,200,206,295,200);L('#a8442c',30,200,30,120,80,70,130,120,130,200,30,200);L('#a8442c',30,120,130,120);L('#6a4020',65,200,65,160,90,160,90,200);
   const man=(x,s,c)=>{g.strokeStyle=c;g.beginPath();g.arc(x,200-s*1.9,s*.34,0,7);g.stroke();L(c,x,200-s*1.55,x,200-s*.7,x-s*.45,200);L(c,x,200-s*.7,x+s*.45,200);L(c,x-s*.55,200-s,x,200-s*1.3,x+s*.55,200-s)};man(175,52,'#6a5a20');man(222,45,'#7a3a7a');man(262,28,'#2a5a9a');
@@ -2483,7 +2497,7 @@ function toys(h){
   camp.horse=horse
 }
 // ch5: the shell that lands between you
-const shellScene=()=>act([['Tommy','Last one to the road buys the beer!'],['You','You are on!'],['You','Tex? ...Tex!'],['Tommy','I cannot feel my legs. Tell me it is not bad.'],['You','It is not bad. I am getting you to the aid station.']],14,{
+const shellScene=()=>act([['Eddie','Last one to the road makes the tea!'],['You','You are on!'],['You','Eddie? ...Eddie!'],['Eddie','I cannot feel my legs. Tell me it is not bad.'],['You','It is not bad. I am getting you to the aid station.']],14,{
   begin(){const a=openAngle();this.a=a;yaw=me.dir=a;const x=me.x+Math.cos(a)*3.2,z=me.z-Math.sin(a)*3.2;if(camp.hurt){scene.remove(camp.hurt.g);unrig(camp.hurt)}const q=camp.hurt=soldier(look.side,{v:3,hat:look.side});q.g.position.set(x,gy(x,z),z);q.g.rotation.y=a;scene.add(q.g);this.mid=[(me.x+x)/2,(me.z+z)/2];this.eye=[this.mid[0]+Math.sin(a)*7,this.mid[1]+Math.cos(a)*7];this.hit=false},
   run(dt,k){const q=camp.hurt,[mx,mz]=this.mid;
     if(!this.hit){q.legs.forEach((l,i)=>l.rotation.x=0);if(k>4){this.hit=true;const p=new V(mx,gy(mx,mz)+.3,mz);explode(p,null);quake=1;const away=new V(q.g.position.x-mx,0,q.g.position.z-mz).normalize();limp(q,new V(away.x*4,5,away.z*4),1);fling(me,-away.x*4,5,-away.z*4);spray(q.g.position.clone().setY(q.g.position.y+1),away)}}
@@ -2495,7 +2509,7 @@ const shellScene=()=>act([['Tommy','Last one to the road buys the beer!'],['You'
 function kneelMe(){me.body.position.set(0,-.46,0);me.body.rotation.set(.4,0,0);me.legs[0].rotation.x=-1.5;me.legs[1].rotation.x=.35;me.rifle.visible=false;me.arms[0].rotation.set(-1,0,.2);me.arms[1].rotation.set(-1,0,-.2)}
 const BED=[-96,46.9];
 function aid(){tent(-96,43);lay(BED);const d=doctor(BED[0]+1.1,BED[1]);d.pose='kneel';d.fixed=true;d.q.g.position.set(BED[0]+1.05,gy(...BED),BED[1]);d.q.g.rotation.y=-1.5708;return d}
-const vigil=()=>act([['Tommy','Is it Sunday?'],['You','It is Sunday.'],['Tommy','Good. Write to my mama. Tell her... I was not scared.'],['You','I will tell her.'],['Doctor','I am sorry. He is gone.']],24,{
+const vigil=()=>act([['Eddie','Is it Sunday?'],['You','It is Sunday.'],['Eddie','Good. Write to my mum. Tell her... I was not scared.'],['You','I will tell her.'],['Doctor','I am sorry. He is gone.']],24,{
   begin(){this.d=aid();me.x=BED[0]-1.05;me.z=BED[1];me.y=gy(...BED);me.g.position.set(me.x,me.y,me.z);yaw=me.dir=1.5708;this.gone=0},
   run(dt,k){me.g.rotation.y=1.5708;kneelMe();if(camp.speaker==='Doctor')this.gone+=dt;const g=this.gone;
     if(g){this.d.pose='bow';me.body.rotation.x=.55;const q=camp.hurt;
@@ -2605,7 +2619,7 @@ function mgun(text,at,face,kills,o={}){return{text,at,...o,
     else{camp.prompt=null;me.x=p[0]-Math.sin(face)*.75;me.z=p[1]-Math.cos(face)*.75;me.y=gy(me.x,me.z);me.g.position.set(me.x,me.y,me.z);
       camp.mg.g.rotation.y=yaw;me.dir=yaw;if(me.wpn)equip(0);me.rifle.visible=false;me.arms.forEach((a,i)=>a.rotation.set(-1.35,0,i?-.1:.1));
       if(held&&this.belt>0&&(this.rof=(this.rof||0)-dt)<=0){this.rof=.13;this.belt--;me.cool=0;me.clip=6;me.reload=0;me.spare=Math.max(me.spare,15);fire()}
-      if(camp.use||me.rag||this.belt<=0){this.on=false;standMe();if(this.belt<=0){this.dry=true;talk([['Tommy','Gun is dry! Ammunition, quick!']]);return this.refill()}}}
+      if(camp.use||me.rag||this.belt<=0){this.on=false;standMe();if(this.belt<=0){this.dry=true;talk([['Eddie','Gun is dry! Ammunition, quick!']]);return this.refill()}}}
     return false},
   refill(){const i=camp.i,again=mgun(text,at,face,kills-this.got,{belt:120,press:o.press}),box_=arcPt(at,face+3.14,18,24);
     camp.beats.splice(i+1,0,haul('Run for a new ammunition belt',()=>[box_],()=>at,{verb:'Pick up the belt',make:crate_box,take:takeBox,drop:dropBox,press:{at,every:12,size:2,cap:3,ang:face}}),again);return true},
@@ -3249,12 +3263,12 @@ function jungleBuild(){ // the walled desert town used by Town Assault and Town 
   for(const z of[JZ-78,JZ+78])for(let x=-104;x<=104;x+=8)block(x,z,7.6,2.6,.6,0x7d6a58);
   for(const x of[-108,108])for(let z=JZ-72;z<=JZ+72;z+=8)block(x,z,.6,2.6,7.6,0x7d6a58);
   JBASE.forEach(([x,z],team)=>{const s=team?1:-1;
-    for(const dz of[-7,7])tent(x+s*7,z+dz);
+    for(const dz of[-7,7])bellTent(x+s*7,z+dz);
     const bags=[];for(let k=-5;k<=5;k++)for(let l=0;l<3;l++)if(Math.abs(k)>1){const bz=z+k*.95+(l%2)*.3;bags.push({x:x-s*9,y:.17+l*.32,z:bz,sx:.55,sy:.34,sz:.92,c:[0x9b8a62,0x8d7d58,0xa5936a][(k+l+9)%3]})}
     instAt(bagGeo,new THREE.MeshLambertMaterial({color:0xffffff}),bags);for(const k of[-3.35,3.35])solid(x-s*9,z+k,.7,1,3.8);
     teamFlag(x,z,team)});
   JG=new THREE.Group();for(const o of scene.children.slice(n0))JG.add(o);scene.add(JG);grid=null}
-function tent(x,z){const sh=new THREE.Shape([new THREE.Vector2(-2,0),new THREE.Vector2(0,2.1),new THREE.Vector2(2,0)]),g=new THREE.ExtrudeGeometry(sh,{depth:4,bevelEnabled:false});g.translate(0,0,-2);
+function bellTent(x,z){const sh=new THREE.Shape([new THREE.Vector2(-2,0),new THREE.Vector2(0,2.1),new THREE.Vector2(2,0)]),g=new THREE.ExtrudeGeometry(sh,{depth:4,bevelEnabled:false});g.translate(0,0,-2);
   const m=mesh(g,0x9a8660,x,.02,z);m.rotation.y=Math.PI/2;box(.06,1.3,1.1,0x1d1f16,x-2.02,.66,z);box(.06,1.3,1.1,0x1d1f16,x+2.02,.66,z);solid(x,z,4.4,1.9,4.4)}
 function teamFlag(x,z,team){cyl(.07,.1,7,0x6a5a40,x,3.5,z,scene,8);const X=x+1.15,Y=6.28;
   if(team){[0x141414,0xf0ede0,0xb22222].forEach((c,i)=>box(2.2,.45,.05,c,X,Y+.45-i*.45,z))}
@@ -3394,7 +3408,7 @@ function firebase(s){const team=s<0?0:1,white=()=>new THREE.MeshLambertMaterial(
     wall(x-4,z-3.5,x+4,z-3.5,7);wall(x+s*4,z-3.5,x+s*4,z+3.5,7);wall(x-s*4,z-3.5,x-s*4,z+3.5,7);wall(x-4,z+3.5,x-1.2,z+3.5,7);wall(x+1.2,z+3.5,x+4,z+3.5,7);
     box(9.2,.22,8.2,0x6a6e66,x,2.5,z);for(let i=-4;i<=4;i++)box(.22,.12,8.3,0x565a52,x+i,2.66,z);box(2,.5,.06,0x2a2c22,x,2.05,z+3.9);
     cyl(.05,.05,5,0x9a9c96,x+2.5,5,z-2,scene,5);box(1.6,.04,.04,0x9a9c96,x+2.5,7.2,z-2);box(1.1,.04,.04,0x9a9c96,x+2.5,6.6,z-2);box(2,.8,.9,0x4a3826,x,.4,z-2.2);box(.7,.5,.4,0x3c4030,x-.4,1.05,z-2.2)}
-  for(const tx of[100,110]){tent(X(tx),384)}
+  for(const tx of[100,110]){bellTent(X(tx),384)}
   { const x=X(106),z=362; // aid post and horse lines
     stTent(at_(x,z),6.4,8,3.4,0xb8b094);redCross(at_(x,z),0,1.9,4.03,1.1);solid(x,z,5.6,2.4,7.4);for(let k=0;k<5;k++)box(.8,.14,1.9,0x6a5a3a,x+s*4.6,.45,z-4+k*2.1)}
   for(let i=0;i<10;i++){const x=X(95+(i%5)*1.1),z=334.5+(i/5|0)*1.1;box(.95,.55,.95,0x5d6350,x,.28,z);if(i%3===0)box(.95,.55,.95,0x4f5642,x,.83,z)}solid(X(97.2),335,5.6,1,2.2);
@@ -3570,7 +3584,7 @@ function arGround(cx,cz,w,d,col){const m=new THREE.Mesh(new THREE.PlaneGeometry(
 const arPatch=(x,z,w,d,col,y=.02)=>{const m=box(w,.02,d,col,x,y,z);m.castShadow=false;return m};
 const arDark=c=>new THREE.Color(c).multiplyScalar(.74).getHex();
 function arWalls(cx,cz,hx,hz,col){for(let x=-hx;x<=hx;x+=8)for(const s of[-1,1])arBlock(cx+x,cz+s*(hz+1),7.6,3,.6,col);for(let z=-hz;z<=hz;z+=8)for(const s of[-1,1])arBlock(cx+s*(hx+1),cz+z,.6,3,7.6,col)}
-function arBase(cx,cz,bx,team){const s=team?1:-1,x=cx+bx,z=cz;for(const dz of[-7,7])tent(x+s*6,z+dz);
+function arBase(cx,cz,bx,team){const s=team?1:-1,x=cx+bx,z=cz;for(const dz of[-7,7])bellTent(x+s*6,z+dz);
   const bags=[];for(let k=-5;k<=5;k++)for(let l=0;l<3;l++)if(Math.abs(k)>1){const bz=z+k*.95+(l%2)*.3;bags.push({x:x-s*9,y:.17+l*.32,z:bz,sx:.55,sy:.34,sz:.92,c:[0x9b8a62,0x8d7d58,0xa5936a][(k+l+9)%3]})}
   instAt(bagGeo,new THREE.MeshLambertMaterial({color:0xffffff}),bags);for(const k of[-3.35,3.35])solid(x-s*9,z+k,.7,1,3.8);teamFlag(x,z,team)}
 function arSpot(team){const b=tm.base[team];for(let i=0;i<120;i++){const x=b[0]+R(-6,6),z=b[1]+R(-9,9);if(!blocked(x,z,.9))return[x,z]}return[b[0],b[1]]}
@@ -3869,84 +3883,22 @@ function jammer(g){const t=camp.site.mast;if(t)g.rotation.y=lookAt(g.position.x,
 function shelfProp(g){const t=camp.site.cln;if(t)g.rotation.y=lookAt(g.position.x,g.position.z,t);for(const x of[-1,1])box(.07,2,.5,0x5a5e58,x,1,0,g);for(let k=0;k<3;k++)box(2.1,.06,.5,0x7a7e78,0,.35+k*.7,0,g);
   const s=new THREE.Group();s.visible=false;g.add(s);for(let k=0;k<3;k++)for(let i=0;i<3;i++){box(.5,.3,.36,0xe4e0d0,-.62+i*.62,.52+k*.7,0,s);box(.18,.05,.37,0xb02a20,-.62+i*.62,.68+k*.7,0,s)}g.userData.stock=s}
 const walkSig=[0xa8382c,0x2a2a26,0xd8a02a];
-function site(n){
-  const S=patrolSpots(),K=(a,r=3)=>a.forEach(p=>camp.keep.push([p[0],p[1],r]));camp.sol=[];camp.keep=[[me.x,me.z,5]];camp.site={};
-  if(n===0){const{MP,MPW}=S;K(MPW,3.4);K([MP],4);
-    const T=stSp(MP,16,22,6)||openSpot(...MP,16,22,5),man=[T[0]-4.6,T[1]-4.4];camp.site.src=man;
-    sitePut(T[0],T[1],g=>tankH(g,6,1.1,0x6f7560),0,[6.2,3.4,2.6]);sitePut(T[0],T[1]+4.4,g=>tankH(g,6,1.1,0x7c7f72),0,[6.2,3.4,2.6]);sitePut(T[0]-6.4,T[1]+2,g=>tankV(g,1.9,4.2,0x75776b),0,[3.8,4.6,3.8]);
-    sitePut(man[0],man[1],g=>{box(1.8,.5,.8,0x3a3a34,0,.45,0,g);for(const x of[-.55,0,.55])cyl(.1,.1,.4,0xa8382c,x,.9,0,g,6)});pipeRun([T[0]-3.3,T[1]-1.6],man,.16,0x7a3a22);pipeRun([T[0]-6.4,T[1]-1.9],man,.14,0x7a3a22);
-    for(const p of MPW){const d=lookAt(p[0],p[1],man),e=[p[0]+Math.sin(d)*1.7,p[1]+Math.cos(d)*1.7];pipeRun(man,e,.13,0x8a3a20)}
-    for(let i=0;i<2;i++)stPut(MP,10,17,5.8,g=>{hangar(g,9,7,5,0x7a7d6a);box(1.6,1.4,3,0x4a5040,1.5,.7,-1,g)},{face:true,walls:hangarWalls(9,7,3.4)});
-    for(let i=0;i<4;i++)stPut(MP,6,19,1.6,drums);for(let i=0;i<3;i++)stPut(MP,8,15,1,g=>lampPost(g,6.5),{face:true});
-    const gp=stPut(MP,8,13,1.8,genny,{face:true});const pl=[[MP[0]-28,MP[1]+22],[MP[0]-10,MP[1]+22],[MP[0]+8,MP[1]+22],[MP[0]+26,MP[1]+22]];poleLine(pl);if(gp)cableRun(gp.userData.at,pl[1],0x14130f,.05,.4)}
-  if(n===1){const{AF,AFH}=S;K([AFH],4.5);K([AF],5);const X=AF[0],Z=AF[1];
-    strip([X-54,Z+17],[X+54,Z+17],13,0x6a5d42,.12);for(let i=-8;i<=8;i++)box(3,.04,.35,0xe8e4d4,X+i*6.2,gy(X+i*6.2,Z+17)+.2,Z+17,add(new THREE.Group()));
-    for(let i=-4;i<=4;i++)for(const s of[-1,1]){const m=new THREE.Mesh(new THREE.BoxGeometry(.3,.3,.3),new THREE.MeshBasicMaterial({color:0xffb030}));const x=X+i*12,z=Z+17+s*7.4;m.position.set(x,gy(x,z)+.3,z);add(m)}
-    for(const[dx,dz]of[[-20,-9],[1,-15]])sitePut(X+dx,Z+dz,g=>{hangar(g,14,12,8,0x8a8d7a);box(2,1.5,2,0x7a5830,-3,.75,-3,g);box(2,1,2,0x6a4a28,-3.4,.5,-1,g);drums(g)},0,null,hangarWalls(14,12,5));
-    sitePut(X+24,Z-10,ctrl,0,[3.4,9,3.4]);
-    sitePut(X-32,Z+6,g=>{cyl(.07,.1,6,0x9a9a92,0,3,0,g,5);const w=cyl(.1,.45,2,0xe8741c,.9,5.8,0,g,8);w.rotation.z=SQ});
-    const f1=[X+8,Z-26],f2=[X+15,Z-24];sitePut(f1[0],f1[1],g=>tankV(g,2,5,0x75776b),0,[4.2,5.6,4.2]);sitePut(f2[0],f2[1],g=>tankV(g,2,5,0x7c7f72),0,[4.2,5.6,4.2]);
-    const hv=[AFH[0]+3.2,AFH[1]+1];pipeRun([f1[0]-1,f1[1]+2.6],hv,.14,0x7a3a22);pipeRun([f2[0]-1,f2[1]+2.6],hv,.14,0x7a3a22);
-    poleLine([[X-44,Z-32],[X-22,Z-32],[X,Z-32],[X+22,Z-32],[X+44,Z-32]]);for(let i=0;i<3;i++)stPut(AF,13,22,1.6,drums)}
-  if(n===2){K([[-92,334.4],[-99,353],[-97,372],[-108,362]],4);
-    const wx=-76;for(let z=332;z<=382;z+=2.4){const m=sitePut(wx,z,g=>{box(.1,1.3,.1,0x4a3826,0,.65,0,g);for(let k=0;k<6;k++){const r=new THREE.Mesh(new THREE.TorusGeometry(.5,.02,4,10),mat(0x6b6e68));r.position.set(0,.55,-1.0+k*.4);g.add(r)}})}
-    for(const y of[.5,.9,1.3])wireLine(new V(wx,gy(wx,332)+y,332),new V(wx,gy(wx,382)+y,382),.3,24);
-    const poles=[];for(let z=336;z<=376;z+=10){poles.push([-95,z]);sitePut(-95,z,g=>{lampPost(g,6)},SQ)}
-    for(let i=0;i<poles.length-1;i++)wireLine(new V(-95,gy(-95,poles[i][1])+5.9,poles[i][1]),new V(-95,gy(-95,poles[i+1][1])+5.9,poles[i+1][1]),.7);
-    sitePut(-104,343,genny,SQ);sitePut(-106,346,drums);cableRun([-103,343],[-95,336],0x14130f,.05,.4);sitePut(-104,372,g=>{box(2.4,1.4,1.4,0x5d6a48,0,.7,0,g);cyl(.4,.4,.1,0x2a2a26,.5,1.45,0,g,8)});}
-  if(n===3){const{CLN,MEDS}=S;K(MEDS,3.4);K([CLN],4);camp.site.cln=CLN;
-    const big=stPut(CLN,7,12,6,g=>{stTent(g,7,9,3.6,0xcfcab8);redCross(g,0,2,4.52,1.3)},{face:true,sol:[7,2.4,9]});
-    const small=[0,1].map(()=>stPut(CLN,8,15,4.2,g=>{stTent(g,4.6,5.5,2.6,0xb8bcaa);redCross(g,0,1.5,2.78,.8)},{face:true,sol:[4.6,1.6,5.5]})).filter(Boolean);
-    stPut(CLN,9,16,3,g=>{box(2.3,2.1,4.4,0x8f8260,0,1.7,-.6,g);box(1.5,1.0,1.4,0x59633d,0,1.05,2.3,g);box(1.6,.62,.06,0x9ec0cc,0,2.0,1.62,g);box(1.3,.9,.08,0xb9a05a,0,1.05,3.02,g);redCross(g,1.17,1.9,-.6,.9);for(const z of[-1.6,2])for(const s of[-1,1])cyl(.42,.42,.3,0x1a1a18,s*1.1,.42,z,g,10).rotation.z=SQ;box(2.3,.14,.2,0xb02a20,0,2.8,-.6,g)},{face:true,sol:[2.4,2.6,6.4]});
-    const gp=stPut(CLN,7,13,2,genny,{face:true});if(gp&&big)cableRun(gp.userData.at,big.userData.at,0x14130f,.05,.5);if(gp&&small[0])cableRun(gp.userData.at,small[0].userData.at,0xa8382c,.04,.6);
-    for(let i=0;i<4;i++)stPut(CLN,5,16,1,g=>{box(.7,.14,2,0x6a6e58,0,.45,0,g);for(const x of[-.3,.3])for(const z of[-.8,.8])box(.05,.4,.05,0x4a4a44,x,.2,z,g);box(.6,.1,.5,0xe4e0d0,0,.54,-.6,g)});
-    for(let i=0;i<2;i++)stPut(CLN,6,14,1,g=>{for(let k=0;k<3;k++)cyl(.1,.1,.9,0x3a8a4a,k*.28,.45,0,g,8)});
-    if(big&&small[0]){const a=big.userData.at,b=small[0].userData.at;wireLine(new V(a[0],gy(...a)+4.4,a[1]),new V(b[0],gy(...b)+3.6,b[1]),1.2,10,true)}
-    stPut(CLN,6,12,1,g=>{cyl(.05,.07,7,0x4a4a44,0,3.5,0,g,5);box(1.6,1,.04,0xf4f0e8,.85,6.1,0,g);redCross(g,.85,6.1,0,.7)});
-    const L=[[CLN[0]-26,CLN[1]-14],[CLN[0]-26,CLN[1]+4],[CLN[0]-26,CLN[1]+22]];poleLine(L)}
-  if(n===4){const{SIG,CABLES}=S;K(CABLES,3.4);K([SIG],4);const M=[SIG[0],SIG[1]];camp.site.mast=M;
-    sitePut(M[0],M[1],g=>mast(g,22),0,[2.6,8,2.6]);
-    for(let i=0;i<4;i++){const a=.8+i*SQ,ax=M[0]+Math.sin(a)*15,az=M[1]+Math.cos(a)*15;sitePut(ax,az,g=>box(.6,.5,.6,0x55564e,0,.25,0,g));wireLine(new V(M[0],gy(...M)+14,M[1]),new V(ax,gy(ax,az)+.4,az),.4,8)}
-    const cont=stPut(SIG,7,13,4.6,g=>{box(6,2.6,2.4,0x6a7058,0,1.3,0,g);box(1,2,.08,0x3a3e34,-1.5,1.1,1.24,g);box(1.1,.6,.5,0xb8b8b0,2,2.9,0,g);cyl(.05,.05,2,0x777777,-2.5,3.6,0,g,4)},{face:true,sol:[6.2,2.7,2.6]});
-    const gp=stPut(SIG,8,14,2,genny,{face:true});if(gp&&cont)cableRun(gp.userData.at,cont.userData.at,0x14130f,.05,.5);if(cont)cableRun(cont.userData.at,M,0x14130f,.06,.4);
-    CABLES.forEach((p,i)=>cableRun([p[0],p[1]],M,walkSig[i%3],.05,.8));
-    for(let i=0;i<2;i++)stPut(SIG,6,16,1.6,drums);poleLine([[SIG[0]-30,SIG[1]-18],[SIG[0]-30,SIG[1]],[SIG[0]-30,SIG[1]+18]])}
-  if(n===5){const{V0,INF}=S;K([INF],3);K([V0],3);const cols=[0xb8321e,0x2a6a8a,0xd8a020,0x4a8a3a,0x8a3a6a,0xc8c0a0],at=[];
-    for(let i=0;i<8;i++){const g=stPut(V0,6,17,2.4,g=>stall(g,cols[i%6]),{face:true,sol:[2.4,1.1,1.2]});if(g)at.push(g.userData.at)}
-    for(let i=0;i<4;i++)stPut(V0,5,18,1,g=>{for(const[x,z,h]of[[0,0,.5],[.55,.1,.5],[.25,.55,.5],[.3,.25,1]])box(.5,.45,.45,0x7a5830,x,.23+h-.5,z,g)});
-    for(let i=0;i<3;i++)stPut(V0,5,18,1,g=>{cyl(.35,.35,.8,0x6a4a28,0,.4,0,g,10);cyl(.36,.36,.05,0x2a2a26,0,.2,0,g,10);cyl(.36,.36,.05,0x2a2a26,0,.6,0,g,10)});
-    for(let i=0;i<3;i++)stPut(V0,6,16,1.6,g=>{box(1.8,.12,1,0x6a4a28,0,.7,0,g);box(.1,.7,.1,0x4a3826,-.8,.35,0,g);for(const s of[-1,1])cyl(.4,.4,.08,0x2a2a26,.5*s,.4,.55,g,10).rotation.x=SQ;for(let k=0;k<5;k++)mesh(new THREE.SphereGeometry(.13,6,5),0xd8a020,-.5+k*.25,.86,0,g)});
-    const L=[];for(let i=0;i<4;i++){const p=stPut(V0,7,18,.6,g=>lampPost(g,3.8));if(p)L.push(p.userData.at)}
-    for(let i=0;i<L.length-1;i++)wireLine(new V(L[i][0],gy(...L[i])+3.7,L[i][1]),new V(L[i+1][0],gy(...L[i+1])+3.7,L[i+1][1]),1.1,9,true);
-    poleLine([[V0[0]-26,V0[1]-12],[V0[0]-26,V0[1]+6],[V0[0]-26,V0[1]+24]])}
-  if(n===6){const{CAP,BASE}=S;K([BASE],7.5);K([CAP],3);
-    let pal=null;for(let k=0;k<8&&!pal;k++){const a=k*.785,px=CAP[0]+Math.sin(a)*32,pz=CAP[1]+Math.cos(a)*32;if(siteFree(px,pz,13)){camp.keep.push([px,pz,13]);const ry=qturn(lookAt(px,pz,CAP));
-      pal=sitePut(px,pz,g=>{box(24,8,10,0xd8d0b8,0,4,0,g);box(24.6,.5,10.6,0xb8a878,0,8.2,0,g);for(const s of[-1,1])box(10,5.5,8,0xd0c8b0,s*17,2.75,0,g);for(let i=-4;i<=4;i++)cyl(.45,.5,7,0xece4cc,i*2.6,3.5,5.6,g,10);box(24,.5,1.8,0xb8a878,0,7.4,5.6,g);for(let s=0;s<3;s++)box(14-s*.8,.3,1.2,0xb8b09a,0,.15+s*.3,6.6+(2-s)*.9,g);
-        cyl(3.8,4.2,2,0xd8d0b8,0,9.2,0,g,14);mesh(new THREE.SphereGeometry(3.8,14,8,0,6.283,0,1.57),0x5a7a6a,0,10.2,0,g);cyl(.06,.06,3,0xc9a02a,0,15,0,g,5);for(const x of[-5,0,5])box(1.4,2.2,.08,0x2a3a42,x,3,5.04,g)},ry,null,[[0,0,24,10,9],[-17,0,10,8,5.8],[17,0,10,8,5.8]]);pal.userData.at=[px,pz]}}
-    if(pal){const a=pal.userData.at,fx=a[0]+Math.sin(lookAt(a[0],a[1],CAP))*14,fz=a[1]+Math.cos(lookAt(a[0],a[1],CAP))*14;sitePut(fx,fz,g=>{cyl(.07,.1,13,0xcfcfc8,0,6.5,0,g,6);[0x141414,0xf0ede0,0xb22222].forEach((c,i)=>box(2.2,.45,.05,c,1.2,2.65-i*.45,0,g));const m=new THREE.Mesh(new THREE.SphereGeometry(.15,6,5),new THREE.MeshBasicMaterial({color:0xe8c040}));m.position.y=13.1;g.add(m)})}
-    for(let i=0;i<7;i++)stPut(CAP,9,24,2.2,g=>{box(3,.9,.55,0x9a9a92,0,.45,0,g);box(3,.3,.9,0x8a8a82,0,.15,0,g)},{face:true,sol:[3,1,.9]});
-    for(let i=0;i<4;i++)stPut(CAP,7,22,1.2,g=>{for(const r of[[0,0,0],[.8,0,0],[0,.8,0]])box(1.6,.12,.12,0x55564e,0,.7,0,g).rotation.set(r[0]*.5,r[1],.78*(r[0]?1:-1)+r[2])});
-    for(let i=0;i<2;i++)stPut(CAP,10,26,2.4,g=>{box(2.2,.8,4.2,0x2a2622,0,.6,0,g);box(1.9,.7,2.2,0x201c18,0,1.25,-.2,g);for(const x of[-1,1])for(const z of[-1.3,1.3])cyl(.4,.4,.3,0x141210,x*1.0,.4,z,g,10).rotation.z=SQ});
-    for(let i=0;i<4;i++)stPut(CAP,10,26,.8,g=>lampPost(g,5.5));poleLine([[CAP[0]-34,CAP[1]-14],[CAP[0]-12,CAP[1]-14],[CAP[0]+10,CAP[1]-14],[CAP[0]+32,CAP[1]-14]]);
-    for(let i=0;i<2;i++)stPut(BASE,11,18,4.2,g=>stTent(g,5,6.5,2.8,0x6a7058),{face:true,sol:[5,1.8,6.5]});
-    const gp=stPut(BASE,9,13,2,genny,{face:true});stPut(BASE,9,16,1.5,drums);stPut(BASE,10,17,1.5,drums);poleLine([[BASE[0]-22,BASE[1]-6],[BASE[0]-22,BASE[1]+12],[BASE[0]-22,BASE[1]+30]])}
-}
 function startChapter(n,from=0,cp){
-  if(look.side!==0){look.side=0;look.hat=0}
+  if(n===0&&!from&&!cp&&!window.openingSeen){window.openingSeen=true;card('War has no mercy','— A. Compotaro','Begin',()=>startChapter(n,from,cp),gravePic);return}
 
-  tm=null;DEEP=false;NMC=n===2;music();ac&&ac.state==='suspended'&&ac.resume();clean();reset();$('menu').style.display=$('chapters').style.display='none';
+  tm=null;DEEP=false;NMC=(n===1)||(n===3&&from<6);music();ac&&ac.state==='suspended'&&ac.resume();clean();reset();$('menu').style.display=$('chapters').style.display='none';
   units.slice(1).forEach(u=>{scene.remove(u.g);unrig(u.g.userData.rig)});units=[me];cars.forEach(c=>scene.remove(c.g));cars=[];crates.forEach(c=>scene.remove(c.m));crates=[];
   me.team=0;me.spare=240;zone={x:0,z:0,r:999};ring.visible=false;document.body.classList.add('camp');
   const mark=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,14,12,1,true),new THREE.MeshBasicMaterial({color:0xffd84a,transparent:true,opacity:.35,depthWrite:false,side:THREE.DoubleSide}));mark.visible=false;scene.add(mark);
   camp={n,i:from,kills:0,fires:[],clouds:[],flares:[],downed:[],dark:0,bar:null,foes:[],npcs:[],objs:[],talk:[],tt:0,mark,hurtAt:-9,time:0};
   const ch=chapters(n);camp.beats=ch.beats;for(let i=from;i>=0;i--)if(ch.beats[i]&&ch.beats[i].night!==undefined){camp.night=0;camp.dark=i===from?ch.beats[i].night:0;break}
   resume();place(...(cp||ch.start));const b=camp.beats[camp.i],at=typeof b.at==='function'?null:b.at;if(at)yaw=Math.atan2(at[0]-me.x,at[1]-me.z);supplies(me.x,me.z,3);if(ch.eddie)eddie();
-  site(n);if(n===1){armouredCar(...openSpot(...patrolSpots().AFH,6,9,2.5));const c=cars[cars.length-1];settle(c,0)}patrolTeam();
-  if(!from)title(ch.name);enter()
+  if(ch.toys)toys(ch.toys);if(ch.sgt)sergeant(...openSpot(...ch.sgt,3,6));if(n===1)sergeant(...openSpot(...ch.start,3,6));if(ch.village)lorry(...ch.village);if(n===4&&from>1)lay();
+  if(!from){unlock(n);title(ch.name)}enter()
 }
 function enter(){
   const b=camp.beats[camp.i];camp.cp=[me.x,me.z];camp.boom=camp.gas=null;
-  camp.prompt=null;camp.use=false;if(b.begin)b.begin();if(b.lines)talk(b.lines);if(b.text)say(b.text)
+  if(camp.n===1&&!b.noEddie)eddie();camp.prompt=null;camp.use=false;if(b.begin)b.begin();if(b.lines)talk(b.lines);if(b.text)say(b.text)
 }
 function campTick(dt){
   if(camp.pending){camp.pending=null;standMe();resume();supplies(me.x,me.z,3);enter();return}
@@ -3958,7 +3910,7 @@ function campTick(dt){
   if(camp.carry&&camp.car){if(camp.car.dead){camp.car=ride_();talk([['You','The car is finished. There is another one. Quick!']])}seatEddie(camp.car)}
   if(b.shells&&!b.hold&&(camp.boom=(camp.boom??4)-dt)<=0){camp.boom=R(2.5,5);const c=me.car,d=c?c.dir:yaw,x=me.x+Math.sin(d)*R(14,26)+R(-9,9),z=me.z+Math.cos(d)*R(14,26)+R(-9,9);explode(new V(x,gy(x,z)+.3,z),null)}
   if(camp.gas){const[x,z,left]=camp.gas;camp.gas[2]-=dt;if(Math.random()<dt*16)bit(...ball(R(1,2.2),0xaebd45,.45),new V(x+R(-5,5),gy(x,z)+R(.3,2),z+R(-5,5)),new V(R(-.4,.4),R(0,.4),R(-.4,.4)),R(1.5,2.8),.4,0);if(Math.hypot(me.x-x,me.z-z)<7)hurt(me,dt*14);if(left<=0)camp.gas=null}
-  camp.npcs.forEach(n=>npcTick(n,dt));climbing(dt);effects(dt);patrolTick(dt);press(b,dt);camp.bar=null;if(camp.load){me.rifle.visible=false;me.arms[0].rotation.set(-1.1,0,.1);me.arms[1].rotation.set(-1.1,0,-.1)}
+  camp.npcs.forEach(n=>npcTick(n,dt));climbing(dt);effects(dt);press(b,dt);camp.bar=null;if(camp.load){me.rifle.visible=false;me.arms[0].rotation.set(-1.1,0,.1);me.arms[1].rotation.set(-1.1,0,-.1)}
   const done=b.tick(dt);camp.use=false;if(!camp||state!=='play'&&!done)return;
   if(done){b.after&&b.after();camp.i++;if(b.then){b.then();return}if(camp.i>=camp.beats.length){chapterDone();return}enter()}
 }
@@ -3969,13 +3921,10 @@ function campHud(){
     const k=70/(SIZE+15),dx=p[0]-me.x,dz=p[1]-me.z;let x=-(dx*Math.cos(yaw)-dz*Math.sin(yaw))*k,y=-(dx*Math.sin(yaw)+dz*Math.cos(yaw))*k;const d=Math.hypot(x,y);if(d>66){x*=66/d;y*=66/d}mc.fillStyle='#ffd84a';mc.beginPath();mc.arc(75+x,75+y,5,0,7);mc.fill()}
 }
 function chapterDone(){
-  const n=camp.n;
-  if(n>=CH_NAMES.length-1){win();state='over';document.exitPointerLock&&document.exitPointerLock();card('THE END','11 November 1918\n\nAt eleven in the morning the guns fall silent all along the front. You are going home.\nVictor armor unlocked. Find it under Customize soldier.','Back to home',()=>$('home').onclick());return}
-  libMark(n);const left=6-libDone().filter(i=>i<6).length;
-  card(`${CH_NAMES[n]}: won`,`${REWARD_LONG[n]}\n\n${left?left+' battle'+(left>1?'s':'')+' left before the last attack.':'All six are won. The Hindenburg Line is next.'}`,'Back to the map',()=>{$('home').onclick();chapterMenu()})
+  const n=camp.n;unlock(n+1);card(`Chapter ${n+1} complete`,`${CH_NAMES[n]}\n\nNext: ${CH_NAMES[n+1]}`,'Next chapter',()=>startChapter(n+1))
 }
 function campFall(){
-  const n=camp.n,i=camp.i,cp=camp.cp;state='over';setTimeout(()=>{if(!camp||state!=='over')return;card('You fell',`"Get up. Nobody gets left out here."\n\nTry again from your last objective.`,'Try again',()=>startChapter(n,i,cp));$('keep').style.display='block'},2200)
+  const n=camp.n,i=camp.i,cp=camp.cp;state='over';setTimeout(()=>{if(!camp||state!=='over')return;card('You fell',`"Not yet. Rose is waiting."\n\nTry again from your last objective.`,'Try again',()=>startChapter(n,i,cp));$('keep').style.display='block'},2200)
 }
 function wound(n){
   const p=new V(me.x,me.y+1.4,me.z),d=new V(-Math.sin(yaw),0,-Math.cos(yaw));me.hp=[100,65,35,6][n];camp.slow=me.slow=[1,.62,.34,0][n];spray(p,d);spray(p,new V(R(-1,1),0,R(-1,1)));stain(me.x,me.z);squelch(1,true);bang(2);$('hurt').style.opacity=1;quake=1
@@ -3987,7 +3936,7 @@ function finaleStart(h){
   scene.add(me.g);me.g.visible=true;me.g.position.set(x,0,z);me.g.rotation.set(0,0,0);me.body.position.set(0,-.47,0);me.body.rotation.set(-.12,0,.05);me.legs[0].rotation.set(-1.5,0,-.12);me.legs[1].rotation.set(-1.25,0,.16);me.rifle.visible=false;me.arms[0].rotation.set(-.75,0,.5);me.arms[1].rotation.set(-.75,0,-.5);me.loot=null;stain(x,z+.15,.06);
   portraits($('snap'));camp.end={k:0,x,z,said:-1};$('fade').style.opacity=1;$('cine').style.display='block';document.body.classList.add('cine')
 }
-const LAST=[];
+const LAST=[[8,'There you are.'],[12.5,'Lily squinting at the sun. You told her not to look at it.'],[17.5,'Rose, with flour on her sleeve. The blue jug on the table.'],[22.5,'I can smell the kitchen. Is it Sunday?'],[27.5,'Soon, Lily. Daddy is coming ho—']];
 function finalePose(){const e=camp.end;if(!e)return;const k=e.k,ease=v=>Math.max(0,Math.min(1,v)),s=ease((k-27)/3);
   me.g.position.set(e.x,0,e.z);me.g.rotation.set(0,0,0);me.rifle.visible=false;
   me.body.position.set(.05*s,-.5*s-.47*(1-s),.14*s);me.body.rotation.set(-.12+.1*s,0,.05+.28*s);me.legs[0].rotation.set(-1.5+.35*s,0,-.12-.1*s);me.legs[1].rotation.set(-1.25+.2*s,0,.16+.1*s);
@@ -4003,13 +3952,12 @@ function finale(dt){
   if(Math.floor(k/(1.1+k*.04))!==e.said&&k<31){e.said=Math.floor(k/(1.1+k*.04));heart()}
   if(k>35){ph.style.display='none';const up=ease((k-35)/22);cam.position.set(e.x+.5+up*3,1.55+up*up*16,e.z+2.1+up*8);cam.lookAt(e.x,.78+up,e.z);$('fade').style.opacity=Math.max(1-(k-35)/3,ease((k-55)/4));
     for(const[at,text]of LETTER)if(k>at&&k<at+4)$('cap').textContent=text}
-  if(k>60){$('cine').style.display='none';document.body.classList.remove('cine');unlock(5);win();card('THE END','','Back to home',()=>$('home').onclick())}
+  if(k>60){$('cine').style.display='none';document.body.classList.remove('cine');unlock(5);win();card('THE END','Letters Home\n\nVictor armor unlocked. Find it under Customize soldier.','Back to home',()=>$('home').onclick())}
 }
-const LETTER=[];
+const LETTER=[[37,'"Dear Rose, they have given me leave. Ten days."'],[41.5,'"Do not make a fuss."'],[46,'"I only want to sit in the kitchen and listen to the two of you."'],[50.5,'"If the train is late, leave the lamp on."'],[55,'"All my love, always."']];
 function heart(){try{if(!ac)return;for(const at of[0,.2]){const o=ac.createOscillator(),v=ac.createGain(),n=ac.currentTime+at;o.frequency.setValueAtTime(64,n);o.frequency.exponentialRampToValueAtTime(36,n+.15);v.gain.setValueAtTime(.35,n);v.gain.exponentialRampToValueAtTime(.001,n+.18);o.connect(v).connect(ac.destination);o.start(n);o.stop(n+.2)}}catch(e){}}
 function chapterMenu(){
-  const list=$('chlist');list.innerHTML='';const d=libDone(),open=[0,1,2,3,4,5].every(i=>d.includes(i));
-  CH_NAMES.forEach((name,i)=>{const b=document.createElement('button'),fin=i===6,done=d.includes(i);b.textContent=fin?`★ ${name}${open?'':' · free all six first'}`:`${done?'✓ ':''}${name} · ${REWARD[i]}`;b.disabled=fin&&!open;if(fin&&open||!fin&&!done)b.className='on';b.onclick=()=>{if(touchOn){try{const f=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();f&&f.catch(()=>{})}catch(e){}}startChapter(i)};list.append(b)});
+  const list=$('chlist');list.innerHTML='';const u=unlocked();CH_NAMES.forEach((name,i)=>{const b=document.createElement('button');b.textContent=`${i+1}. ${i<=u?name:'Locked'}`;b.disabled=i>u;if(i===u)b.className='on';b.onclick=()=>{if(touchOn){try{const f=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();f&&f.catch(()=>{})}catch(e){}}startChapter(i)};list.append(b)});
   $('menu').style.display='none';$('chapters').style.display='flex'
 }
 $('campaign').onclick=()=>{music();chapterMenu()};
