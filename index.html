@@ -776,11 +776,11 @@ let kepiGeo=null;const KEPI=[["It7oDpbxlfs9EvYclADZDuDU/yHLEFkE7x7vHHv2LuA2Eyvsz
 function kepi(p){ // horizon blue crown, darker band, leather strap and peak, brass buttons
   if(!kepiGeo){const un=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0)).buffer;kepiGeo=KEPI.map(([a,b])=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(Float32Array.from(new Int16Array(un(a)),v=>v/1e5),3));g.setIndex(new THREE.BufferAttribute(new Uint16Array(un(b)),1));g.computeVertexNormals();return g})}
   kepiGeo.forEach((g,i)=>mesh(g,[0x4e6786,0x2f4260,0x241a13,0x16130f,0xc3a252][i],0,0,0,p))}
-function redCap(p){ // scarlet top, black band, patent peak and gilt buttons
+function redCap(p,side=0){ // scarlet top, black band, patent peak and gilt buttons
   if(!capGeo){const un=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0)).buffer;capGeo=CAP.map(([a,b])=>{const q=new Int16Array(un(a)),P=new Float32Array(q.length);for(let i=0;i<q.length;i++)P[i]=(q[i]+(i%3===1?10000:0))/5000;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setIndex(new THREE.BufferAttribute(new Uint16Array(un(b)),1));g.computeVertexNormals();return g})}
-  capGeo.forEach((g,i)=>mesh(g,[0x98242a,0x1e1e23,0x17151a,0xd2a53a][i],0,0,0,p))}
+  capGeo.forEach((g,i)=>mesh(g,[[0x98242a,0x1e1e23,0x17151a,0xd2a53a],[0x565e54,0x8a2027,0x17151a,0xb9bcb8],[0x4e6786,0x26344f,0x17151a,0xd2a53a]][side][i],0,0,0,p))}
 function soldier(side,opt={}){
-  const v=opt.v===undefined?Math.random()*4|0:opt.v,hat=opt.bare?4:opt.hat===undefined?(!side&&opt.v===undefined&&Math.random()<.08?3:side):opt.hat,kit=opt.kit||0,key=side+'.'+v+'.'+hat+(opt.plain?'p':''),g=new THREE.Group(),body=new THREE.Group(),upper=new THREE.Group(),chest=new THREE.Group();g.add(body);
+  const v=opt.v===undefined?Math.random()*4|0:opt.v,hat=opt.bare?4:opt.hat===undefined?(opt.v===undefined&&Math.random()<.08?3:side):opt.hat,kit=opt.kit||0,key=side+'.'+v+'.'+hat+(opt.plain?'p':''),g=new THREE.Group(),body=new THREE.Group(),upper=new THREE.Group(),chest=new THREE.Group();g.add(body);
   if(!opt.plain&&!opt.classic)return british(opt,v,hat,side);
   upper.position.y=.9;body.add(upper);chest.position.y=-.9;upper.add(chest);
   const uni=[0x7a6b43,0x666d62,0x6c819a][side],shade=[0x61542f,0x4f564c,0x54687f][side],wrap=[0x6b5e3a,0x2b241b,0x55687e][side],
@@ -803,7 +803,7 @@ function soldier(side,opt={}){
   }));
   const gm=!opt.plain&&(opt.mask!==undefined?!!opt.mask:(kit!==4&&Math.random()<.07));
   const hatParts=(p,hat)=>{
-    if(hat===3&&!side)return redCap(p);
+    if(hat===3)return redCap(p,side);
     if(hat===3){tube(p,.158,.158,.06,shade,0,1.948,-.008,1,20);tube(p,.19,.163,.065,uni,0,2.008,-.012,1,20);tube(p,.182,.19,.014,uni,0,2.047,-.012,1,20);box(.19,.016,.1,0x1d150e,0,1.928,.17,p).rotation.x=.28;ell(p,.022,brass,0,1.952,.152,1,1,.5,8);return}
     const steel=[0x5f5c3a,0x4a5047,0x566f89][side],dome=(r,y,sy)=>{const m=mesh(new THREE.SphereGeometry(r,18,10,0,6.2832,0,1.5708),steel,0,y,-.008,p);m.scale.y=sy;return m};
     if(hat===0){dome(.175,1.935,.82);tube(p,.265,.285,.022,steel,0,1.937,-.008,1,22);tube(p,.178,.178,.03,0x4a472e,0,1.955,-.008,1,18)}
@@ -2229,7 +2229,7 @@ let touchOn=false,tstick={x:0,y:0}; // tstick: the movement stick's analog posit
   $('cine').addEventListener('pointerdown',e=>{if(touchOn&&state==='cine'&&intro.t>.4){e.preventDefault();finishIntro()}});
   // pressing W A S D on a real keyboard switches from touch controls back to keyboard and mouse
   const disable=()=>{if(!touchOn)return;pcKeys=true;releaseTouch();touchOn=false;document.body.classList.remove('touch');pad.style.display='none';$('how').innerHTML=howPC;tstick.x=tstick.y=0;try{say('Keyboard and mouse controls')}catch(_){}if(state==='play')lock()};
-  addEventListener('keydown',e=>{if(touchOn&&e.isTrusted&&!e.repeat&&(e.code==='KeyW'||e.code==='KeyA'||e.code==='KeyS'||e.code==='KeyD'))disable()},true);
+  addEventListener('keydown',e=>{const q=e.target;if(touchOn&&state==='play'&&!(q&&(q.tagName==='INPUT'||q.tagName==='TEXTAREA'||q.isContentEditable))&&e.isTrusted&&!e.repeat&&(e.code==='KeyW'||e.code==='KeyA'||e.code==='KeyS'||e.code==='KeyD'))disable()},true);
   addEventListener('touchstart',()=>{if(!pcKeys)enable()},{passive:true,capture:true});
   // after W A S D: a finger swipe turns the view like a mouse, the pointer arrow is hidden, and stray mouse events from touches are ignored
   let swipe=null;window.lastTouchT=0;
@@ -2275,7 +2275,7 @@ function showBlood(){$('gore').textContent='Blood: '+(blood?'on':'off');document
 $('gore').onclick=()=>{blood=!blood;try{localStorage.setItem('victorGWBlood',blood?'on':'off')}catch(e){}if(!blood)for(const b of booms)if(b.o.userData.blood)b.life=0;scene.traverse(o=>{if(o.userData.blood)o.visible=blood});showBlood();$('gore').blur()};
 showBlood();
 $('tune').onclick=()=>{music();toggleMusic()};
-const CHOICES=[['side','Nation',['British','German','French']],['arm','Weapon',['Bolt-action rifle','Sten submachine gun']],['v','Face',['Thomas','Karl (moustache)','Henri (bearded)','Samuel']],['kit','Uniform',['Field tunic','Greatcoat','Officer','Trench armour','Victor armor']],['hat','Helmet',['Brodie','Stahlhelm','Adrian','Officer cap','Bare head']],['mask','Gas mask',['None','Gas mask']]];
+const CHOICES=[['side','Nation',['British','German','French']],['arm','Weapon',['Bolt-action rifle','Sten submachine gun']],['v','Face',['Thomas','Karl (moustache)','Henri (bearded)','Samuel']],['kit','Uniform',['Field tunic','Greatcoat','Officer','Trench armour','Victor armor']],['hat','Helmet',['Brodie','Stahlhelm','Kepi','Officer cap','Bare head']],['mask','Gas mask',['None','Gas mask']]];
 let mirror=null;
 function dress(){ // rebuild the preview figure from the current picks
   if(look.kit>0&&look.kit<4)look.kit=0;for(const b of $('picks').querySelectorAll('button[data-k=kit]'))if(+b.dataset.i>0&&+b.dataset.i<4)b.style.display='none'; // the soldier model has one uniform
