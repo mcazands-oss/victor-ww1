@@ -927,16 +927,7 @@ function climbPose(q,u,e){q.climbing=true;const ph=u.y/.66*6.283,a=.5+.5*Math.si
     to(q.legs[i],'x',-.1-foot*1.15);to(q.knees[i],'x',.15+foot*1.55)});
   q.rifle.position.set(0,.42,-.37);q.rifle.rotation.set(-1.5708,.6,0);
   q.upper.position.y=.9+Math.abs(Math.cos(ph))*.03;to(q.upper,'x',.1);q.upper.rotation.y=Math.sin(ph)*.13}
-const WALK={"th":[-0.364,-0.222,-0.096,0.018,0.111,0.178,0.223,0.233,0.186,0.081,-0.095,-0.281,-0.413,-0.481,-0.516,-0.54,-0.586,-0.617,-0.595,-0.552,-0.557,-0.575,-0.547,-0.473],"sh":[0.22,0.231,0.24,0.248,0.276,0.339,0.428,0.553,0.679,0.778,0.852,0.817,0.662,0.431,0.2,-0.041,-0.236,-0.373,-0.427,-0.394,-0.261,-0.091,0.062,0.163],"ft":[-0.008,-0.006,-0.004,0.017,0.04,0.079,0.164,0.343,0.711,1.131,1.246,1.031,0.741,0.44,0.179,-0.128,-0.433,-0.61,-0.606,-0.398,-0.139,-0.014,-0.011,-0.01],"la":[-0.027,-0.032,-0.036,-0.033,-0.024,-0.015,-0.009,0.01,0.043,0.073,0.103,0.102,0.088,0.058,0.026,-0.007,-0.03,-0.034,-0.04,-0.053,-0.057,-0.05,-0.032,-0.023],"py":[0.095,0.048,-0.022,-0.089,-0.149,-0.196,-0.214,-0.21,-0.195,-0.172,-0.162,-0.139,-0.095,-0.048,0.022,0.089,0.149,0.196,0.214,0.21,0.195,0.172,0.162,0.139],"sy":[-0.007,0.02,0.033,0.042,0.05,0.056,0.057,0.059,0.063,0.063,0.059,0.041,0.007,-0.02,-0.033,-0.042,-0.05,-0.056,-0.057,-0.059,-0.063,-0.063,-0.059,-0.041],"ro":[0.004,0.017,0.039,0.042,0.023,-0.003,-0.015,-0.014,-0.005,0.002,0.004,0.004,-0.004,-0.017,-0.039,-0.042,-0.023,0.003,0.015,0.014,0.005,-0.002,-0.004,-0.004],"sw":[-0.017,-0.018,-0.017,-0.015,-0.011,-0.006,-0.002,0.002,0.006,0.009,0.013,0.016,0.017,0.018,0.017,0.015,0.011,0.006,0.002,-0.002,-0.006,-0.009,-0.013,-0.016]};
-const walkAt=(k,p)=>{const c=WALK[k],x=(((p/6.28319)%1+1)%1)*24,a=x|0,f=x-a;return c[a%24]*(1-f)+c[(a+1)%24]*f};
-function walkOff(q,toe){q.wk=0;q.feet.forEach(f=>f.rotation.set(toe,0,0));q.legs.forEach(l=>{l.rotation.y=l.rotation.z=0});q.upper.rotation.z=0}
-// one frame of the walk at phase p, k = how far it is blended in, a = how big the steps are
-function walkPose(q,p,k,a){let low=0;const mix=(o,v)=>o+(v-o)*k;
-  for(const i of[0,1]){const w=p+i*Math.PI,s=i?1:-1,th=-.16+(walkAt('th',w)+.16)*a,sh=.2+(walkAt('sh',w)-.2)*(1+(a-1)*.8),ft=walkAt('ft',w)*(1+(a-1)*.5);
-    q.legs[i].rotation.x=mix(q.legs[i].rotation.x,th);q.legs[i].rotation.z=s*walkAt('la',w)*.8*k;q.knees[i].rotation.x=mix(q.knees[i].rotation.x,Math.max(.02,sh-th));q.feet[i].rotation.x=mix(q.feet[i].rotation.x,Math.max(-.6,Math.min(.75,ft-sh)));
-    const f=th+Math.max(.02,sh-th)+Math.max(-.6,Math.min(.75,ft-sh)),shin=th+Math.max(.02,sh-th);low=Math.max(low,.43*Math.cos(th)+.38*Math.cos(shin)-.02*Math.sin(shin)+.09*Math.cos(f)+Math.max(-.05*Math.sin(f),.17*Math.sin(f)))}
-  const py=walkAt('py',p)*.75;q.body.position.y=mix(0,Math.max(-.16,Math.min(.01,low-.9)));q.body.position.x=walkAt('sw',p)*k;q.body.rotation.y=py*k;q.body.rotation.z=walkAt('ro',p)*k;
-  q.wup=[(walkAt('sy',p)-py)*k,-walkAt('ro',p)*k]}
+function walkOff(q,toe){q.feet.forEach(f=>f.rotation.set(toe,0,0))}
 const AIM=[[.303,-.289,.482,-.03],[.549,.45,-.34,-.4]];
 function animate(dt){
   gMistTick();vehSnd(dt);if(NMC&&NMG&&nmRain)nmRatTick(dt);clock+=dt;const wp=new V;
@@ -946,7 +937,7 @@ function animate(dt){
     const speed=dt>0?Math.min(12,Math.hypot(wp.x-q.px,wp.z-q.pz)/dt):0;q.px=wp.x;q.pz=wp.z;
     const alive=u?!u.dead&&!u.rag:!q.dead,moving=alive&&u&&!u.car&&speed>1;
     q.legs.forEach((h,i)=>{if(q.feet&&alive&&u&&u.crouch&&!u.car)return;const a=h.rotation.x;let k=a<-.9?Math.min(1.55,-a):Math.max(0,a)*1.15+Math.abs(a)*.3+.05;if(moving)k+=Math.max(0,Math.cos(u.walk+(i?3.14:0)))*(speed>6?1.1:.65);q.knees[i].rotation.x+=(k-q.knees[i].rotation.x)*e});
-    if(alive&&u&&u.ladder){if(q.feet&&q.wk)walkOff(q,0);climbPose(q,u,e);continue}
+    if(alive&&u&&u.ladder){if(q.feet)walkOff(q,0);climbPose(q,u,e);continue}
     const low=alive&&u&&u.crouch&&!u.car;
     if(low){const w=u.walk,k=Math.min(1,e*1.6);let drop=.36,t0,t1,k0,k1;
       if(moving){ // low tactical shuffle: quick short steps, back foot pushes, front foot lifts and reaches, hips dip on each footfall
@@ -956,10 +947,7 @@ function animate(dt){
       q.legs[0].rotation.x+=(t0-q.legs[0].rotation.x)*k;q.legs[1].rotation.x+=(t1-q.legs[1].rotation.x)*k;q.knees[0].rotation.x+=(k0-q.knees[0].rotation.x)*k;q.knees[1].rotation.x+=(k1-q.knees[1].rotation.x)*k;
       q.body.position.y+=(-drop-q.body.position.y)*k;q.crouched=true}
     else if(q.crouched){q.crouched=false;q.body.position.y=0;if(!moving)q.legs.forEach(l=>l.rotation.x=0)}
-    if(q.feet){const ph=u?u.walk:q.nw,go=alive&&!low&&(u?!u.car&&speed>.5&&speed<=6.4&&!(u.dust>0)&&!u.loot&&Math.abs(u.vy||0)<1:q.nw!==undefined&&speed>.3);
-      q.wk=Math.max(0,Math.min(1,(q.wk||0)+(go?1:-1)*dt*7));
-      if(q.wk>0){walkPose(q,ph||0,q.wk,.92+Math.min(1,Math.max(0,speed-1.5)/3.3)*.36);q.wkOn=true}
-      else{if(q.wkOn){q.wkOn=false;q.wup=null;q.legs.forEach(l=>l.rotation.z=0);q.upper.rotation.z=0;if(!(u&&u.dust>0)){q.body.position.x=0;if(!low)q.body.position.y=0;q.body.rotation.y=q.body.rotation.z=0}}
+    if(q.feet){{
         // otherwise the boots just stay as level as an ankle allows
         for(const i of[0,1]){const a=q.legs[i].rotation.x+q.knees[i].rotation.x,v=alive&&!(u&&u.car)?Math.max(-.5,Math.min(.45,-a)):0;q.feet[i].rotation.x+=(v-q.feet[i].rotation.x)*e}
         if(low){let h=0;for(const i of[0,1]){const t=q.legs[i].rotation.x,c=t+q.knees[i].rotation.x,f=c+q.feet[i].rotation.x;h=Math.max(h,.43*Math.cos(t)+.38*Math.cos(c)-.02*Math.sin(c)+.09*Math.cos(f)+Math.max(-.05*Math.sin(f),.17*Math.sin(f)))}q.body.position.y=Math.min(0,h-.9)}}}
@@ -972,8 +960,7 @@ function animate(dt){
     q.rifle.rotation.x+=((loading?-.42:moving&&speed>6?.25:0)-kick*.22-q.rifle.rotation.x)*e;q.rifle.rotation.z+=((loading?.55:0)-q.rifle.rotation.z)*e;
     const breath=alive?Math.sin(clock*2.1+q.phase):0;q.chest.scale.z=1+breath*.012;
     q.upper.position.y=.9+(moving?Math.abs(Math.sin(u.walk))*.035:breath*.004);
-    q.upper.rotation.x+=(((low?.32:0)+(moving?(speed>6?.24:.09):0))-q.upper.rotation.x)*e;q.upper.rotation.y=moving?Math.sin(u.walk)*(low?.14:.07):0;
-    if(q.wkOn&&q.wup){q.upper.position.y=.9;q.upper.rotation.y=q.wup[0];q.upper.rotation.z=q.wup[1]}
+    q.upper.rotation.x+=(((low?.32:0)+(moving?(speed>6?.24:.09):0))-q.upper.rotation.x)*e;q.upper.rotation.y=moving?Math.sin(u.walk)*(low?.14:.07):0
   }
 }
 // real ragdolls: joints are weighted points joined by bones, and the soldier model is bent to follow them
@@ -1628,7 +1615,14 @@ function ordnance(dt){
 }
 function clearOrdnance(){shells.forEach(q=>scene.remove(q.o));booms.forEach(b=>scene.remove(b.o));blasts.forEach(b=>scene.remove(b.m));blasts=[];shells=[];booms=[];quake=0}
 
-// hit impact: a soft thud and a short wet squelch (no voices)
+let cryBuf=null,cries=0,cryNext=0;
+{const b=Uint8Array.from(atob('SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAAAAAAAAAAAAA//NwwAAAAAAAAAAAAEluZm8AAAAPAAAAIQAAGEgADg4OFhYWHh4eJSUlLS0tNDQ0PDw8Q0NDS0tLUlJSWlpaYWFhaWlpcHBweHh4f39/h4eHj4+PlpaWnp6epaWlra2ttLS0vLy8w8PDy8vL0tLS2tra4eHh6enp8PDw+Pj4////AAAAAExhdmM2MC4zMQAAAAAAAAAAAAAAACQDGAAAAAAAABhIUokW0AAAAAAAAAAAAAAAAAD/83DEAAAAA0gBQAAA/9bMHRFMFxq/7crMvBqACb/80/BpqgxyUsXEGFcggHVo1AGv1lYFlVcZAgZXAxXkXAwwLSA3mIu8roYGLMCAGKgQAJARAwSCu/8DEkJsDKeMkDD6AUDC0GgAYNH/+DgYgYDwAhgADA4BgCAIwMH4GQMNAGP//wMGIUQMHYCxZImobYCgRgMDQBgbjAYBT////gKArAwFACBEA0BgBYXOAYCQAhAA4DA0AP/zcsSpRXwV0AGdsACAwfAHAwigNAwUAaAwDgqAwaAf/////wMOoQQAgagiB+BgeAcHyB3wGABgYHgAAYAQOgYGwAheoAoAIGBkAp5P//////+UCZFxgNAAAeAEBoAZXLjCfROYzAngPRAUAODgFg2wJ0CQBgJAIBueclCwEAYGIoOJyOJqMa3nYlcerMTLWdkjTEDjamBLdLEXSbiY+IK/fReHvQAl2uKGHVceGQRwOHKQc0xTHf/zcsQ9NMquql+ZyALh4g3jk0DSCS7hu5IYLuUE7VC46Ucau7f6UYfgqVpUssaXQziiSQ6xB58/wzy7ruerVXmaxPcuH7cDxvVLTZYf273m5LreP81/3KeWWKd3JynikCLHpmZ/3/5//vf/vPXf/X/9u3+Fa3KK7tv3hzDVHZv//29csVGlqaCY9gOo1OBBwfcnMlKzwu+CQ8xFiY9yXwkCRIhVkZJKtuSax7BTyQZGmFA7F/dunv/zcsQTKgv2yffYgANPcctkjD38hVamo5ln6442TBwSmLGN0WIQ01TUhNDhfdBugZFwwNXX6CFqDobVM1qCqdFIwIAaqdbLWtWghrIOmhQ1pnE0VLdab1IvWtN60KzSo0NDA6aEwitBz6BkcMGdBRRfQRLVqzJBBM0OHknUmlVOOk7f/qT7JO6ZvTmCH0EVbq+mYOlUdN3rWjM1MiowUgDLAyrzAIX/+FLBMP3aBE9vLT+3I1Zjyf/zcsQUKXQOrUzSBXTmaMuRHWmODMXKUuSYJ4GgBwAFxJgBLECsYASQcKflv5q8+U5AcsbA3tLKKSUT+c4oo9sE0+d/UuNtamJUYCg22Qzw/HmC5BrDVEQuFHdrXEGCcqBYbcRRekpXdRcO7/O3ywpDKz6QH1tKxRtRzUQTH9p7wZEClK0KVCFrap+3/p/oad/+KFN9f/6lhTC1YpChFpUxABCAsnunTQXFX7+neWBO13hp8Plpqf/zcsQYJtt2vpbDBxAL+e2w5EJtPsncDypwr+cJootCJxi8tq3l6lZYyTMXodo5aPwrHZM9fbTnud0zkag82crk/R2kN0Yx7sJcX8pgQmJ3Ny6amiwAVSP5b/J/C2KIZ/5Q/5vC2RT6TOgIGECDIOAAQsQ7gYrDkhoKv7/+TuX+f/XP8IQZ7IokIg/4KphwURVR0ABOfvN4WmQ9n7ZGsO9FJRL61WUBBQVDkMcnpA8EUEKR3hA6tv/zcsQmJ6QWuebLBTDZ7AccuBeDsuywhSeF1ltWfWklFHESlCg5PToD7jNpxlnz/OmXJmBeuXrIKW3TCys9Xw1t0XWbb+7M+KkZVZEOqM6IpCFZZN91yFIpFl7uMVPrSRA6sMxrHuRJyN5NeY9Dob3y/nkOqPZ3J8+XO9gwhWcIzZ/yeoh1UlACk7dS4FSVmnUSL0RTVTGx26nqRzqYUjqUtaackWdB1epOt7uvDTBI3lmH51Uojf/zcMQxIiqSze4+EDyMID0t/Bw+HmP2momfw5Zz2jXtchL6/QUT/ngir/5ue7/W0tunuubMuKcxuktKvqKV7/qrilgmiCT7SbcM1olQ3lBwnPhISHxdZYguVM4w/GtegKbAkaEakKZAcv/uwxGizwjSjGfYCbPD+NC7AY6E6iUO0807SKwGEv2m0gCXTPZx4Sa23ermB2rFTVx6E0mzjxMdWozckd9jmy3JZMaqan3/EnknscyE//NyxFEkQ3rF5sLFMM+YWa/zWokxPLsRVorT6ITIrlqze3t1ehHlW10otSKpi6fQ6nou2d1tO28hUVzPRkQ7CDW6K1gEg+KBpJIBxA7qRBhCnf/KuFTW6S40+/nQRqj/5UhbLZPTT8im5e4QAO0J34w6DvU07JQCB8pNiHIh8UBpbkhyXQ0eW7tZiJNJQ3r9V+2q/fpVdZJEmMPtWuAfR173Ryq9ZEV7vUEGbuIchvOEYiFbq6LZ//NyxGojdArN9sIFMW928nZTNafS/66M6IxpLKqb8zsuWbQlzaESol/qxaTBBYYSNnKkAXf/55WZ51JfVfPWq7+yfdmA1PvvY7BL5wy/j1A2im191FFEgH5Z0647dc96FCEBMasFROYpc9CaxyJSThNHcXjGp3v7m8HJUYKApgjb4z7zjU28z+6xvPX5lbb0qZl5t/rVemRvPLX80/7nGMjXPRYRJ9vlD+69L/2P5377xEnknqr5//NyxIYjW77F5sJHKCoJL9YKhIK1zjIKU28muYVMY3LI9Lq7yWo5IsL8ywavANHAatfNRIlzKUEDHGFJmwEzmhTwIjQbnWYjMO3bygboU+VsSH2ThLMPa2RK3/oWo0RJP/S4H2llmDB1zzJR79Ht9yI2DE0RlQ03hWJrZmdWNLI857CVujsdOzakd1k+RG9dGt9HerbIjLSTtqQzODHq1kRJduf/scNV7h6bEZAfRoTMyUhKnUWJ//NyxKIiW7bF5sIFTXWmND0mPQCfGOUaqHm1k2T4M4f6Fsq6Q541R4j+n+pedSekzwoykzHvGK//d/ITWRnKX31nNQoL5U911k7+zVdPn2rsuVS9FCm5+nVJjtpYrWU7d59PW+tpKvpXWS6EFrFc5zijI5ldCVkbLu68jiqyRqAUko5LpoHL+pk3yHp9H0k9YecQnQ7Uunk1oBahTjfWr3brh3fcKIoTiEaDCdQV2R8hsaspn/Cf//NyxMIh877R9nmFUP7eQyjC3Kg/obH2eUO+0HOeOxDGQ3Pq8KvXpEUv1Pxte3a7D9fmFHo9jVhJpJj1qoardbidPWv+KSajx/H/8INau1idq5vVEm+Zi5oYGWaju8XFB9///A0fdYSwAkJT7Umt0Mnpr1RK6pHd6jU9KbTKlITTNrTxtNVA5SMx6nEUC6n2aMwBfSiLfhYUemqPbddlk1uT6cIGKk68hnz61wSFy58yJ7ePPmd9//NyxOQk3BbuPmGRJml8X/ybasmKWznriZTua+upxLUwr+V/sso7bWmc1qydYlCKooCEbL0Xc5ej6H3EhdnXnOdyHYeqzlkQw1TORvnZmIynrdec96r7qRDvqaiEW6EMyO4rGDUiqjQhlQABf+Rhu6oJd2ftNryUT955blNcgpcMNNNgdO1/HxzCgQ2UFYraOI6DjrEaa4ZhUaijyytksLUN6LeXijDCbKZvMfeKPnu74jPL51I4//NwxPoq8+K57ssLUedfbjqCyafYZoSTZcQd3pEjzj9e/UTet4Xc+/fH9/bFM6PtBfZktedMoc4RRyb1eeZ5OwqH/Mm0P+XLyWVZl/uRkhEdLPJ/Pmhzv/PY9ahV65f/cKh/FQ+qiJAAL6Z4YCa9NUlqSvdTVrcMP5b3aXW/LsQXK1tNNh1NMcyBX5fUqAq7QFI5JjsYDjD+MddvRNA6I6kwMzAjjizVaY0oPRQMXH3Wj5b9IGn/83LE9ymL6rnk08c0hj5mb1PpXOnvmUC9jV9rUs4Op88uqpgiXChbie5lsVqwTvLckD42tTR7X8kp8Z2ufj4+ZpjnxP320ai5xqiA4ChlaBj1l4sUcpOl7Bg9HUW3wCsSBJa6OdBmg+zAFUva6DWJbDIs3SPNDC1m5whmY6gaoFZgarz2MGFgVyUDBQs5VlKg0LKZgIOIw0wUIC4eLV4FYzQckED5gIGCke+aISIAgwMLpQ+Aipr/83LE+ipykrXkyw005PIDBYNgKApWm9DDvu8+rT3vfWRKHsui8Yo1zxiJ1qe5jNRmPRqrGIlCZc9MuaTBFmeWM8rEHAhUYhlmDMWRqsZS0iA26uvHpTCm9jkAu6/sPwS59yvMSgGE7UYnARJYpYKL5UEIYSKKGHm7iKOuShHSSy0yhGyQvE4xmBtUwkqWn0KOZlYit0moS/k0hWvu2NnHS8WLxUdy4PtashsqWqv//4QvZfxylY3/83LE+j+r1pSgztL+13ynRLWDWr8qbVxYvQSgiIpXGKa5BNLbJBwaCEhI2w9lRABEIICRIWGToRxTUDAbQTJgplC7yAmBCcdm2GCABi4AYydmckIKOTAgBpKoBYGXhHWBpbLupnWkqlrOXXeBgsM07wWmMTkN25yG6aklUKxocIBfWKTelA78VmrsQeCxVcGfhuMW5TOQMreX/iS/YIbvL5yalLd6V5K0ExKPSCNwJkOqDmQs4oP/83LEpTqTnpig2ZHn4iijBSaJevrbI58JhNnYyNQUR0bqQlyYHJBgnYVFBLRJSTBNu88UPobCxUfFfzosy3s9t6m1E1+nB8IKroCFgszJ/+f+lYgGAS1ceOST8M1dsre6mu00xKa8+h2gFxVloPuynIVACCAw7siDshRlStMgFSWBAYDGBBBBSMxwUZHpChQIMizEg1b5+jnYsPLgzjM1o8MoDRy4uaMmli1kw3taaibR2ml1kXv/83LEZDCL6q3k0wtR582bQEM9Oli6FX7FR0Pnrpjxcft+fUuX070cTceCgmphwuxFNMpziREKbzt1dzM7sRasU5yMBkHixCiJBY5xFUIx2Vuy0ZyMYvr1rq3ZO6yVyId6Nesq6OKqVMC8CioY//jQw7rVC9nbtSP42Jhhk9ndgOW07PAIMAlkvndh9NVksvdEJCAwSKzCzKGA1TYXSDpVTS6L1qehbI5kW7R/Xr41zY+spIet1Oz/83LESyWq5riiyYVukRLPps+JEfM5fqYlhYOUleNUop5czpGUC6pPWbUrVo6lvT/che2q/WzaVOHOYdFE0OZiOgLPpPO1pQVTiALXmyS0NCZZ8JP4sOPpTXHkiJRz5fuL6M/NMmqIgj+ttclyLjLXrN0WIIOq5LoGpGwSFLQCkU3QTPGWIoIUVwctXjSHXlMMPI1t3r+ESpLeer/7NAYBhaGEoiwUoQhd5YINM1Zu5ZE6GUOlmZT/83DEXiTyrsXufgbsAmP8veUmNTXJhCKCFlnf5bMup37C7apfpiRwZDrxxcyvOg6IxchnKb/eoBPS4DpW4DcoY1B9ncDBTn6rwdlykSRne0LXd4NHSJsSnb/yiQqqtBi3sdWmle9sDtJVIrgEEAzCnDxNOQWUSUEaRAylL3Ucugp3Gdw5TXfs5eKvXRDBiQwFFZSdXSLyaGc5LnUsaKrVhA5FWPOf9k30FPm0fSYvp3NR9r6scv/zcsRzJEvKvebAxWwYGxyJsV6b/uSVWzH7UR33X5fX/bKhQrinObUZUoiqWMBCr+0VNJksCU6RljTKbYw5QOQWiLrLrrz0adZj8PujNCyzRoIoDADNhowWBAiOinL1rffRfi1WjQ3FXBUKZo8cVn8vpscaS1fr9rRmxjsRQSciMAsU7Z2VW3MhmnKGmoZTinwjq0tL7b6bFmY2hvlZnRXRvV20KkVDFM5cMp4V+qR2d1iXVsFSMf/zcsSLJILSseROBLilMkVRW1QmhHQQCbld2Y78WAhBSfYBVpWBxSlXjqOlPoyE3GArqIYgU8LwoyXCuMYdB1nWTAuJfVOWEvzAzrR0oqJTz/WH/1q4U9gxRNa5l1ZnkK9nWvqS0rD79pe5VUChQsbqbE51J6gyJgoAUTN0GnDhQsTXeDb/L6TrH6kgNSREeKvxcsOF4lABQOjB5mqlIAFwXZ5M0IWckoiaaTiFg0RUogZYIDhUUP/zcsSjIhHmwp4zxrR6JLTlSspQHRtIcu+CHpPtNbmWlfxRQaIUVEjFr2zuMllBceehRJrLc2oO9f73LRnnslER5AIXW47mbXre3oZm2czWcx5c1f/7fy9a5tGZUXtfuSpEDHd6MY85fyr89Wf6lbzu/zP+rkHsLwgekXwgeF2UAuPfvkcp7OPIVXpG4S2XUjXHmjrOnCQwV87CiL1SlZMrhtSoEgVMku2ZpyC5BUZIBZFtS6yf5P/zcsTEIuvGpfZOBLWAhSxEoY40lhjYIXD0CtRsRjmbPq5KmCPg5JyhAELkSeyusJV37q87SBHv/86TykoZSACiEr+d/ZLIiWZVw7sroh9rIZDiNT1TNx6KjI76o2j/+p3EHzHn2J0LCD3V9mVMQU1FMy4xMDBVVWQL/fBNIcxqcsUKU9lDaCfyij2ZR8j0m8wlxQmC6SqZHyEhGkXE7CpDOAEpoC1JEWVBkYL4iykMsHypmovZrv/zcsTiJePClUzAjX2pOxiOFWrkN//R+4cyXLyT81E1q7zq6uzOruk13NBERGNM83/+yzwzARS2J/8rUmPlLKSIMimdDICFWMYNu5kU2hmVrIta8trbdOmvl+9ndAbC9/UqTEFNRaooZBI1y3/JLXS7Q52yn6s7YobKy17rDKhqpe+rBEy0IVZ6KkOIKoZsRdBMBnj2AXwbJxsBlsyyi5zhKsmi5aokSW/aQYigmkkJDMygsEZNyv/zcsTpJMveiUJ5hWZUitWmpczMmDMKVPYSpal/7HsafMHBYwnZCxmPZS6WS/GNoyCSVTVLSMpmCWOqozUKzl5ECBgKfka0UvVL5Z4xcNf+qVpZiQFaFcMLEiBVAh5UzXX7kLSxqqW5tpD3LEarUcri0NUcOtXaRBsgbpInoXFSs+lgOBFtzAEl9mOAv6alAYtgBlpk0BlVYXZmcFGgum1BA6UYqCbYClwZo8HOkN0wQIXa0jI87f/zcMT6KNvugXZ5h2BaTZU2eEGqaxWrGb+gKCqJSZdiT5LRgNIYnDQiBohQpxlKTRLZLCRoEXbNNXJ/Njcquf+GMkFGq2kJpq30nk/p/ylsjGNnxmFKWGFGwE3qAhYfUPww76LAK7lv88E2AFolBoChJUxBTUU9V/XazCKexQxWrKq9N3F9ZRLq8vf2QXa2624jam0Gkkm2R0SGCEkfFugUgHABDZEKXNMgktiaU5EOXNLMg6EK//NyxP8uoxZIANJHiJwdMAgco9Xgh3qYGrfPZJ8ZkqFG6zHAarSbkrIy70S5uNUsxjGKgoyvylb3KVtNDP9DOqlYzGdWN/rzPTaVQETQsNKERoXO1AU9tc6s732dkFXPiVWUuyu1nIUAS9L7MqXUzJOqPy2UqYtma83FjZaFvGJQC/qcqdLcS2SSqMiEZhwuBBAy0UMCFzBVg1RjNkMzOY44EoBQKYGJAoaWjMgkAIAkABRoK8aq//NyxOolErpADMmFaFCZaHyJ4CDWjoKu7OjkBIfqtQHzQhKqEoGwjOCU+60ZRsmMNHg5N8kFINnQ5aaBavJWCjibqV1NpoFnpm1rmmtdr4/+NvuY/Wv1pmWPJNyaZv6KFnZrXYo4GTpZR7xCd1ILLknflrzKWZNzdh93/b1YZhLDGLp8l3hAGSAoqJxp8qBN1kGTWmjLXRFLlCAEsCFyxJkzSDDWLC4EQM8MiwAWxrLmTMOUhdcF//NyxP8tavH4ANsRZCiJbkNjbo6bdFO2Ftcb5/RpdgmISqjcJ40qlXlFZVYqWOI2GoyuG+4ay0hLHUxQ9JiYmav6YkoYWj1fxEpdNMT//rH/dMSUMdHq/+rVlaRkPVqwqHQShKHAuZdSxI0ZVEHVTEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NyxPMqmv18CspRaVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV'),c=>c.charCodeAt(0)).buffer,iv=setInterval(()=>{if(!ac)return;clearInterval(iv);try{ac.decodeAudioData(b,q=>{cryBuf=q},()=>{})}catch(e){}},200)}
+// a man cries out: softer and duller far away, off to the side he is on, never quite the same pitch twice
+function scream(d,mine,x,z){try{if(!ac||!cryBuf||d>55||cries>=4&&!mine)return;const now=ac.currentTime;if(!mine&&now<cryNext)return;cryNext=now+.09;
+  const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=cryBuf;s.playbackRate.value=mine?R(.96,1.03):R(.84,1.16);f.type='lowpass';f.frequency.value=Math.max(900,9000/(1+d*.09));g.gain.value=mine?.55:.6/(1+d*.13);
+  let o=s.connect(f).connect(g);if(ac.createStereoPanner&&!mine&&x!==undefined){const p=ac.createStereoPanner(),dx=x-me.x,dz=z-me.z,l=Math.hypot(dx,dz)||1;p.pan.value=Math.max(-.8,Math.min(.8,(-Math.cos(yaw)*dx+Math.sin(yaw)*dz)/l*Math.min(1,l/6)));o=o.connect(p)}
+  o.connect(ac.destination);cries++;s.onended=()=>{cries--};s.start(now+.03)}catch(e){}}
+// hit impact: a soft thud and a short wet squelch
 let lastHit=0,hits=0,wet=null;
 function squelch(d,force){try{
   if(!ac)return;const now=ac.currentTime;if(!force&&now-lastHit<.12)return;lastHit=now;hits++;
@@ -1708,7 +1702,7 @@ function startIntro(){
 }
 function casualty(m,quiet){
   m.dead=true;const rig=m.g.userData.rig;rig.dead=true;truck.g.updateMatrixWorld(true);
-  {const out=new V(m.side,0,0).applyQuaternion(truck.g.quaternion);limp(rig,m.over?out.multiplyScalar(2.2).setY(.3):out.multiplyScalar(m.act?-1.5:-1.1),m.over?1:3)}if(!quiet)squelch(2,true);const p=m.g.getWorldPosition(new V);p.y+=1.4;
+  {const out=new V(m.side,0,0).applyQuaternion(truck.g.quaternion);limp(rig,m.over?out.multiplyScalar(2.2).setY(.3):out.multiplyScalar(m.act?-1.5:-1.1),m.over?1:3)}if(!quiet){squelch(2,true);scream(R(2,6),false)}const p=m.g.getWorldPosition(new V);p.y+=1.4;
   if(!quiet){spray(p,new V(-1,0,R(-1,1)));spray(p,new V(R(-1,1),0,R(-1,1)));if(!m.over){const q=truck.g.localToWorld(new V(m.home.x*.55,0,m.home.z));stain(q.x,q.z,1.25)}}
 }
 function escape(m,k){ // flinch in the seat, stand, or vault the rail and run
@@ -1726,7 +1720,7 @@ const FOE_DIE=[14.2,14.75,15.3,15.95,16.7];
 function dropFoe(i,quiet){ // an ambusher is cut down by the relief party
   const f=truck.foes[i];if(!f||f.dead)return;f.dead=true;f.g.visible=true;f.g.updateMatrixWorld(true);
   const at=f.g.position.clone(),away=new V(at.x-TX+4,0,at.z-TZ+10).normalize();limp(f,away.clone().multiplyScalar(2.4).setY(.6),0);truck.fallen.push(f);
-  if(!quiet){squelch(2,true);at.y=1.4;spray(at,away);spray(at,new V(R(-1,1),0,R(-1,1)));stain(f.g.position.x,f.g.position.z)}
+  if(!quiet){squelch(2,true);scream(R(8,14),false);at.y=1.4;spray(at,away);spray(at,new V(R(-1,1),0,R(-1,1)));stain(f.g.position.x,f.g.position.z)}
   else{for(let k=0;k<80;k++)flop(f,.05);stain(at.x,at.z)}
 }
 function finishIntro(){
@@ -1745,7 +1739,7 @@ function cutscene(dt){
   if(k>=5&&!q.boomed){q.boomed=true;const p=new V(TX+.5,1,TZ+4);fireburst(p,1);for(let i=0;i<14;i++)bit(...ball(R(.3,.6),0x55504a,.7),new V(TX+R(-1,2),.6,TZ+R(3,6)),new V(R(-2,2),R(1,4),R(-2,2)),R(.8,1.6),.7,0);boom(4,1.2);quake=1}
   g.updateMatrixWorld(true);
   {const d=truck.driver,sl=ease((k-5.75)/.7);d.arms.forEach((a,i)=>a.rotation.set(-1.3+sl*1.0,0,i?-.15:.15));
-    if(k>=5.75&&!q.dshot){q.dshot=true;const p=d.g.getWorldPosition(new V);p.y+=1.4;squelch(2,true);spray(p,new V(0,0,-1));spray(p,new V(R(-1,1),0,R(-1,0)));const w=g.localToWorld(new V(-.5,1.2,1.5));stain(w.x,w.z,.5)}
+    if(k>=5.75&&!q.dshot){q.dshot=true;const p=d.g.getWorldPosition(new V);p.y+=1.4;squelch(2,true);scream(4,false);spray(p,new V(0,0,-1));spray(p,new V(R(-1,1),0,R(-1,0)));const w=g.localToWorld(new V(-.5,1.2,1.5));stain(w.x,w.z,.5)}
     d.rifle.visible=false;const h=d.chest&&d.chest.children[1];if(h){const n=new V(0,1.7,0);h.rotation.set(.75*sl,0,.12*sl);h.position.copy(n).sub(n.clone().applyEuler(h.rotation))}}
   if(k>5.7&&k<16.7){truck.foes.forEach(f=>f.g.visible=true);const live=truck.foes.filter(f=>!f.dead);if((q.shot-=dt)<=0){q.shot=R(.07,.18);const f=live[Math.random()*live.length|0],from=f.g.position.clone().add(new V(0,1.4,0)),to=g.position.clone().add(new V(R(-1.4,1.4),R(1,2.8),R(-3,3)));tracer(from,to);bit(...ball(.28,0xffd060,.95),from,new V,.09,3,0);bang(R(5,30));if(Math.random()<.35)bit(...ball(.1,0xffe9a0,.9),to,new V(R(-3,3),R(0,3),R(-3,3)),.3,0,9)}}
   for(const m of truck.crew){
@@ -1958,7 +1952,7 @@ function bulletHoles(u,dir,head,hy){ // ray-cast onto the real body surface so t
 }
 function restoreHead(u){const q=u.g&&u.g.userData.rig,hd=q&&q.chest&&q.chest.children[1];if(!hd)return;u.helmetGone=false;if(hd.userData.full)hd.geometry=hd.userData.full;for(const o of[hd,q.chest])for(const c of[...o.children])if(c.userData.hole)o.remove(c)}
 function helmetClear(){for(const h of helmets)scene.remove(h.g);helmets.length=0}
-function hurt(u,n,by,cause){if(u.dead||state!=='play')return;if(u.remote){if(by===me&&net.on&&n>=1)netSend({t:'hit',n:Math.round(n)});return}if(n>=5&&(u===me||by===me))stir();if(tm&&tm.nml&&tm.charge&&u!==me&&u.team===tm.charge.team&&t<tm.charge.until&&u.role==='att')n*=.4;if(n>=5){const d=u===me?1:Math.hypot(u.x-me.x,u.z-me.z);if(d<60&&!(u.cried>t)){u.cried=t+1.2;squelch(d,u===me)}}if(u.car&&by){if(u.car.tank&&u.car.gunner!==u)return;n*=u.car.heli?.3:.8}if(u===me&&look.kit===4)n*=.65;if(camp){if(u.immortal||camp.scene&&u===me)return;if(u===me){n*=.38;camp.hurtAt=camp.time;if(camp.immortal)n=Math.min(n,me.hp-1)}}u.hp-=n;if(u===me&&(by||cause))$('hurt').style.opacity=.8;
+function hurt(u,n,by,cause){if(u.dead||state!=='play')return;if(u.remote){if(by===me&&net.on&&n>=1)netSend({t:'hit',n:Math.round(n)});return}if(n>=5&&(u===me||by===me))stir();if(tm&&tm.nml&&tm.charge&&u!==me&&u.team===tm.charge.team&&t<tm.charge.until&&u.role==='att')n*=.4;if(n>=5){const d=u===me?1:Math.hypot(u.x-me.x,u.z-me.z);if(d<60&&!(u.cried>t)){u.cried=t+1.2;squelch(d,u===me);if(by)scream(d,u===me,u.x,u.z)}}if(u.car&&by){if(u.car.tank&&u.car.gunner!==u)return;n*=u.car.heli?.3:.8}if(u===me&&look.kit===4)n*=.65;if(camp){if(u.immortal||camp.scene&&u===me)return;if(u===me){n*=.38;camp.hurtAt=camp.time;if(camp.immortal)n=Math.min(n,me.hp-1)}}u.hp-=n;if(u===me&&(by||cause))$('hurt').style.opacity=.8;
   if(u.hp<=0){u.hp=0;u.dead=.001;u.cried=0;say(by?`${by.name} took down ${u.name}`:cause?`${u.name} was flattened by ${cause}`:`${u.name} was lost to the gas`);if(by)by.kills++;if(tm&&tm.k&&by&&by.team!==undefined)tm.k[by.team]++;crate(u.x,u.z,Math.random()<.4,floorAt(u));try{const bl=cause==='a shell'||cause==='an exploding vehicle';if(!u.car){if(bl)popHelmet(u,true);else if(hitInfo&&hitInfo.u===u){if(hitInfo.head)popHelmet(u,false,hitInfo.dir);bulletHoles(u,hitInfo.dir,hitInfo.head,hitInfo.y)}}}catch(e){}
     if(u.car){if(u.car.gunner===u)dropGunner(u.car);else{u.car.driver=null;u.car.v=0}u.car=null}
     if(u===me){camp?campFall():tm?say('You are down. Back in the fight in 5s'):end(false)}else if(!camp&&!tm&&alive().length===1&&!foeTanks())end(true)}}
@@ -2143,7 +2137,7 @@ function step(dt){
     for(let i=crates.length-1;i>=0;i--){const c=crates[i];if(Math.hypot(c.x-u.x,c.z-u.z)<1.1&&Math.abs(c.y-u.y)<1.5&&!(c.heal&&u.hp>=100)){if(c.heal)u.hp=Math.min(100,u.hp+45);else{u.spare+=40;if(u===me&&u.ss!==undefined)u.ss+=Math.ceil(SEC[0].spare/4)}openCrate(c,u);crates.splice(i,1);if(u===me)say(c.heal?'Patched up':'+10 rounds')}}
     if(Math.hypot(u.x-zone.x,u.z-zone.z)>zone.r)hurt(u,dt*5);
     if(u.dead)continue;
-    u.walk+=dt*speed*(speed>6.4||u.crouch?2.2:speed<1.8?4.1:4.1-Math.min(3,speed-1.8)*.5)*(u===me&&keys.KeyS&&!keys.KeyW?-1:1);const sw=speed?Math.sin(u.walk)*(speed>6?.9:.6):0,ease=u.ladder?0:Math.min(1,dt*16);u.legs[0].rotation.x+=(sw-u.legs[0].rotation.x)*ease;u.legs[1].rotation.x+=(-sw-u.legs[1].rotation.x)*ease;
+    u.walk+=dt*speed*2.2;const sw=speed?Math.sin(u.walk)*(speed>6?.9:.6):0,ease=u.ladder?0:Math.min(1,dt*16);u.legs[0].rotation.x+=(sw-u.legs[0].rotation.x)*ease;u.legs[1].rotation.x+=(-sw-u.legs[1].rotation.x)*ease;
     if(speed&&loose.length&&!u.car&&u.y-gy(u.x,u.z)<.6)shove(u.x+Math.sin(u.dir)*.3,u.z+Math.cos(u.dir)*.3,.45,Math.sin(u.dir)*speed*.5,Math.cos(u.dir)*speed*.5,.6);
     if(u.loot)looting(u,dt,speed);
     cough(u,dt,Math.hypot(u.x-zone.x,u.z-zone.z)>zone.r);
@@ -2575,8 +2569,8 @@ function npcTick(n,dt){
   let leg0=0,leg1=0,low=0,lean=0,al=0,ar=0,zl=0,zr=0;
   if(n.path.length){const[px,pz]=n.path[0],dx=px-g.position.x,dz=pz-g.position.z,d=Math.hypot(dx,dz),s=Math.min(d,n.speed*dt);
     if(d<.15){n.path.shift();if(!n.path.length&&n.then){const f=n.then;n.then=null;f(n)}}else{g.position.x+=dx/d*s;g.position.z+=dz/d*s;g.position.y=gy(g.position.x,g.position.z);g.rotation.y=Math.atan2(dx,dz)}
-    n.walk+=dt*n.speed*3.8;q.nw=n.walk;leg0=Math.sin(n.walk)*.6;leg1=-leg0;al=-leg0*.8;ar=leg0*.8}
-  else{q.nw=undefined;const f=n.face||[me.x,me.z];if(n.pose!=='kneel')g.rotation.y=Math.atan2(f[0]-g.position.x,f[1]-g.position.z);
+    n.walk+=dt*n.speed*2.6;leg0=Math.sin(n.walk)*.6;leg1=-leg0;al=-leg0*.8;ar=leg0*.8}
+  else{const f=n.face||[me.x,me.z];if(n.pose!=='kneel')g.rotation.y=Math.atan2(f[0]-g.position.x,f[1]-g.position.z);
     if(n.pose==='kneel'){low=-.46;lean=.4;leg0=-1.5;leg1=.35;al=-1+Math.sin(n.k*7)*.3;ar=-1-Math.sin(n.k*7)*.3}
     else if(n.pose==='bow'){lean=.2;al=ar=-.15}
     else if(n.pose==='wave'){ar=-2.5+Math.sin(n.k*7)*.45;al=-.5}
@@ -4099,7 +4093,7 @@ function campFall(){
   const n=camp.n,i=camp.i,cp=camp.cp;state='over';setTimeout(()=>{if(!camp||state!=='over')return;card('You fell',`"Not yet. Rose is waiting."\n\nTry again from your last objective.`,'Try again',()=>startChapter(n,i,cp));$('keep').style.display='block'},2200)
 }
 function wound(n){
-  const p=new V(me.x,me.y+1.4,me.z),d=new V(-Math.sin(yaw),0,-Math.cos(yaw));me.hp=[100,65,35,6][n];camp.slow=me.slow=[1,.62,.34,0][n];spray(p,d);spray(p,new V(R(-1,1),0,R(-1,1)));stain(me.x,me.z);squelch(1,true);bang(2);$('hurt').style.opacity=1;quake=1
+  const p=new V(me.x,me.y+1.4,me.z),d=new V(-Math.sin(yaw),0,-Math.cos(yaw));me.hp=[100,65,35,6][n];camp.slow=me.slow=[1,.62,.34,0][n];spray(p,d);spray(p,new V(R(-1,1),0,R(-1,1)));stain(me.x,me.z);squelch(1,true);scream(0,true);bang(2);$('hurt').style.opacity=1;quake=1
 }
 // the last scene: against the wall, with the photograph
 function finaleStart(h){
