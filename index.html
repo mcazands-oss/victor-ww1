@@ -4039,7 +4039,7 @@ const walkSig=[0xa8382c,0x2a2a26,0xd8a02a];
 function startChapter(n,from=0,cp){
   if(n===0&&!from&&!cp&&!window.openingSeen){window.openingSeen=true;card('War has no mercy','— A. Compotaro','Begin',()=>startChapter(n,from,cp),gravePic);return}
 
-  tm=null;DEEP=false;NMC=(n===1)||(n===3&&from<6);music();ac&&ac.state==='suspended'&&ac.resume();clean();reset();$('menu').style.display=$('chapters').style.display='none';
+  tm=null;DEEP=false;NMC=(n===1)||(n===3&&from<6);music();ac&&ac.state==='suspended'&&ac.resume();clean();reset();parkTrucks(0);$('menu').style.display=$('chapters').style.display='none';
   units.slice(1).forEach(u=>{scene.remove(u.g);unrig(u.g.userData.rig)});units=[me];cars.forEach(c=>scene.remove(c.g));cars=[];crates.forEach(c=>scene.remove(c.m));crates=[];
   me.team=0;me.spare=240;zone={x:0,z:0,r:999};ring.visible=false;document.body.classList.add('camp');
   const mark=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,14,12,1,true),new THREE.MeshBasicMaterial({color:0xffd84a,transparent:true,opacity:.35,depthWrite:false,side:THREE.DoubleSide}));mark.visible=false;scene.add(mark);
