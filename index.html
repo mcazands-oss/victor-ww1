@@ -1779,7 +1779,7 @@ function parkTrucks(n){for(let i=BRK.length-1;i>=0;i--)if(BRK[i].truck){const B=
   for(let i=0,k=0;i<n&&k<400;k++){const x=R(-185,185),z=R(-185,185);if(blocked(x,z,5.2)||inHouse(x,z,8)||Math.hypot(x-TX,z-TZ)<30||woods.some(t=>Math.hypot(t.g.position.x-x,t.g.position.z-z)<4.6)||lorries.some(l=>Math.hypot(l.x-x,l.z-z)<45))continue;
     const r=Math.random()*4|0,q=r%2,y=gy(x,z),hs=[[0,3.2],[0,-3],[1.3,0],[-1.3,0]].map(([a,b])=>q?gy(x+b,z+a):gy(x+a,z+b));if(Math.max(...hs)-Math.min(...hs,y)>.55)continue;
     const g=new THREE.Group(),m=SUP.put('p0',g),top=SUP.put('top',g);g.rotation.order='YXZ';g.position.set(x,Math.min(y,(hs[0]+hs[1])/2,(hs[2]+hs[3])/2)-.02,z);g.rotation.y=r*1.5708;{const s2=r===0||r===1?1:-1;g.rotation.x=Math.atan2(hs[1]-hs[0],6.2)*s2;g.rotation.z=Math.atan2(hs[2]-hs[3],2.6)*(r===0||r===3?1:-1)}scene.add(g);
-    const b=new THREE.Box3(new V(x-(q?3.3:1.3),y-1,z-(q?1.3:3.3)),new V(x+(q?3.3:1.3),y+3,z+(q?1.3:3.3)));solids.push(b);lorries.push({g,m,top,b,x,z,far:null});brk([g],[b],{big:false,truck:true,fuel:true,hp:200,cell:1,chip:0x3f4433});grid=null;i++}}
+    const b=new THREE.Box3(new V(x-(q?3.3:1.3),y-1,z-(q?1.3:3.3)),new V(x+(q?3.3:1.3),y+3,z+(q?1.3:3.3)));solids.push(b);lorries.push({g,m,top,b,x,z,far:null});;grid=null;i++}}
 function lorryLod(){for(const l of lorries){const f=Math.hypot(l.x-cam.position.x,l.z-cam.position.z)*cam.fov/60>(MOBILE?30:65);if(f!==l.far){l.far=f;l.m.geometry=SUP.part(f?'far':'p0');l.top.visible=!f}}}
 function makeTruck(){ // a canvas-hooped army lorry: plank bed, spoked wheels, brass-framed radiator
   const g=new THREE.Group(),c=0x4f5636,c2=0x464d2f,lite=0x626a45,dk=0x23211a,iron=0x2e2d27,wood=0x6a4e30,wood2=0x59401f,canvas=0x8f8260,brass=0xb8964e,mud=0x52412a;scene.add(g);
@@ -1857,7 +1857,7 @@ function finishIntro(){
   if(state!=='cine')return;
   scene.remove(intro.arms);const g=truck.g;g.position.set(TX,0,TZ);g.rotation.set(0,.14,.03);
   g.updateMatrixWorld(true);for(const m of truck.crew){if(!m.dead){escape(m,m.die);casualty(m,true)}const q=m.g.userData.rig;for(let i=0;i<80;i++)flop(q,.05);if(m.over)stain(m.g.position.x,m.g.position.z)}
-  truck.foes.forEach((f,i)=>dropFoe(i,true));truck.foes=[];truck.allies.forEach(f=>{scene.remove(f.g);unrig(f)});truck.allies=[];solids.push(truck.b);grid=null;brk([truck.g],[truck.b],{big:false,truck:true,fuel:true,hp:200,cell:1,chip:0x3f4433});
+  truck.foes.forEach((f,i)=>dropFoe(i,true));truck.foes=[];truck.allies.forEach(f=>{scene.remove(f.g);unrig(f)});truck.allies=[];solids.push(truck.b);grid=null;
   scene.add(me.g);me.body.rotation.set(0,0,0);me.body.position.set(0,0,0);me.legs.forEach(l=>l.rotation.set(0,0,0));
   me.x=TX-4.55;me.z=TZ-1.9;me.g.visible=true;me.y=me.vy=0;me.dir=yaw=1.2;pitch=-.1;me.g.position.set(me.x,0,me.z);me.g.rotation.set(0,me.dir,0);
   intro=null;t=0;state='play';keys={};document.body.classList.remove('cine');$('cine').style.display='none';say('You made it out. Survive.')
