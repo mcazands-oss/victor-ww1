@@ -646,6 +646,25 @@ function masonry(e,B){ // gives a cut wall its depth: rough stone behind the pla
   for(const[a,b,c]of e.so){const n=new V(b[0]-a[0],b[1]-a[1],b[2]-a[2]).cross(new V(c[0]-a[0],c[1]-a[1],c[2]-a[2])).normalize();if(n.x*a[3]+n.y*a[4]+n.z*a[5]<0)n.negate();{const h=Math.abs(Math.floor(a[1]*2.6)*7+Math.floor((a[0]+a[2])*1.7)*13);tri(back(c,n),back(b,n),back(a,n),h%C.length,.72+(h%5)*.05)}
     for(const[u,v]of[[a,b],[b,c],[c,a]]){const x=K(u),y=K(v),k=x<y?x+'|'+y:y+'|'+x;E.has(k)?E.set(k,0):E.set(k,[u,v,n])}}
   let i=0;for(const q of E.values()){if(!q)continue;const[u,v,n]=q,P=(w,f)=>[w[0]-n.x*D*f,w[1]-n.y*D*f,w[2]-n.z*D*f];for(let h=0;h<2;h++){const k=Math.random()*C.length|0,f=R(.78,1.05),a=P(u,h/2),b=P(v,h/2),c=P(v,(h+1)/2),d=P(u,(h+1)/2);tri(a,b,c,k,f);tri(a,c,d,k,f)}}}
+let CHF=null;const brkGy=(x,z)=>{const g=gy(x,z);if(CHF&&CHF.m.visible)for(const b of CHF.boxes)if(x>b.min.x&&x<b.max.x&&z>b.min.z&&z<b.max.z)return Math.max(g,b.max.y);return g};
+function churchFloor(x,z,q,y,turn){ // flagstones inside the church, on a stone base that reaches down into the ground
+  const T=.9,c=document.createElement('canvas');c.width=c.height=512;const k=c.getContext('2d');k.fillStyle='#4a453c';k.fillRect(0,0,512,512);let sd=7;const rn=(a,b)=>{sd=(sd*16807)%2147483647;return a+(b-a)*sd/2147483647};
+  for(let j=0;j<8;j++){let i=-(j%2)*36;while(i<512){const w=rn(70,112),g=rn(-14,14);k.fillStyle=`rgb(${148+g|0},${138+g|0},${118+g*.8|0})`;for(const o of[0,512])k.fillRect(i+2-o,j*64+2,w-4,60);for(let n=0;n<46;n++){k.fillStyle=rn(0,1)<.5?'rgba(60,52,40,.13)':'rgba(230,220,195,.10)';k.fillRect(i+4+rn(0,w-14),j*64+4+rn(0,52),rn(2,9),rn(1,5))}k.fillStyle='rgba(255,245,220,.13)';k.fillRect(i+2,j*64+2,w-4,2);k.fillStyle='rgba(30,25,18,.22)';k.fillRect(i+2,j*64+59,w-4,3);i+=w}}
+  const tx=new THREE.CanvasTexture(c);tx.wrapS=tx.wrapT=THREE.RepeatWrapping;tx.anisotropy=4;const mt=new THREE.MeshLambertMaterial({map:tx}),R4=[[-7.1,-3.7,8.3,3.7],[-3.55,-6.25,.35,-3.69]],G=new THREE.Group(),boxes=[];
+  R4.forEach(([a,b,e,f],i)=>{const g=new THREE.BoxGeometry(e-a,2.4,f-b),P=g.attributes.position,N=g.attributes.normal,U=g.attributes.uv;for(let v=0;v<P.count;v++){const X=P.getX(v)+(a+e)/2,Z=P.getZ(v)+(b+f)/2,Y=P.getY(v);Math.abs(N.getY(v))>.5?U.setXY(v,X/3.4,Z/3.4):U.setXY(v,(Math.abs(N.getX(v))>.5?Z:X)/3.4,Y/3.4)}
+    const m=new THREE.Mesh(g,mt);m.position.set((a+e)/2,T-1.2-i*.004,(b+f)/2);m.receiveShadow=true;m.userData.prop=true;G.add(m);const p=turn(a,b,q),o=turn(e,f,q);boxes.push(new THREE.Box3(new V(x+Math.min(p[0],o[0]),y-1.5,z+Math.min(p[1],o[1])),new V(x+Math.max(p[0],o[0]),y+T,z+Math.max(p[1],o[1]))))});
+  G.position.set(x,y,z);G.rotation.y=q*1.5708;G.userData.prop=true;G.visible=false;scene.add(G);solids.push(...boxes);CHF={m:G,boxes,R4,x,z,q,y,T,turn,ramps:[],sol:[],t:0}}
+function churchRamps(B){ // where the wall is gone, heaps of rubble you can climb up onto the floor
+  const F=CHF;F.ramps.forEach(m=>{scene.remove(m);m.geometry.dispose()});unsolid(F.sol);F.ramps=[];F.sol=[];
+  for(const e of B.cells){if(!e.dead||!e.low)continue;const[lx,lz]=F.turn(e.c.x-F.x,e.c.z-F.z,(4-F.q)%4),tw=lz<-3.69&&lx>-3.9&&lx<.7,[a,b,c,d]=F.R4[tw?1:0];
+    const E=[[c-lx,1,0],[lx-a,-1,0],[d-lz,0,1],[lz-b,0,-1]].filter(o=>!(o[2]===-1&&!tw&&lx>-3.9&&lx<.7)&&!(tw&&o[2]===1)).sort((p,q)=>p[0]-q[0])[0];if(E[0]>1.9)continue;const[,nx,nz]=E,cx=nx?(nx>0?c:a):Math.max(a+1,Math.min(c-1,lx)),cz=nz?(nz>0?d:b):Math.max(b+1,Math.min(d-1,lz)),W=2.7;
+    let sd=Math.abs(Math.round(lx*97+lz*31))+11;const rn=(p,q)=>{sd=(sd*16807)%2147483647;return p+(q-p)*sd/2147483647},pos=[],nor=[],col=[],M=new THREE.Matrix4(),C=new THREE.Color,v=new V,Q=new THREE.Quaternion;
+    const rock=(px,py,pz,w,h,d)=>{const g=new THREE.BoxGeometry(w,h,d).toNonIndexed();Q.setFromEuler(new THREE.Euler(rn(-.22,.22),rn(0,3),rn(-.22,.22)));M.compose(new V(px,py,pz),Q,new V(1,1,1));g.applyMatrix4(M);C.setHex(B.stone[rn(0,B.stone.length)|0]).multiplyScalar(rn(.75,1));for(let i=0;i<36;i++){v.fromBufferAttribute(g.attributes.position,i);pos.push(v.x,v.y,v.z);v.fromBufferAttribute(g.attributes.normal,i);nor.push(v.x,v.y,v.z);col.push(C.r,C.g,C.b)}g.dispose()};
+    let top=F.T;for(let n=0;n<6;n++){const out=.3+n*.5,px=cx+nx*out,pz=cz+nz*out,[wx,wz]=F.turn(px,pz,F.q),[ox,oz]=F.turn(px+nx*.45,pz+nz*.45,F.q),g=Math.min(gy(F.x+wx,F.z+wz),gy(F.x+ox,F.z+oz))-F.y;if(n&&top-g<.42)break;if(n)top-=.36;else top-=.12;if(top<g+.05)break;
+      const hx=nx?.3:W/2,hz=nz?.3:W/2,[p,o]=[F.turn(px-hx,pz-hz,F.q),F.turn(px+hx,pz+hz,F.q)];F.sol.push(new THREE.Box3(new V(F.x+Math.min(p[0],o[0]),F.y+Math.min(g,top)-1,F.z+Math.min(p[1],o[1])),new V(F.x+Math.max(p[0],o[0]),F.y+top,F.z+Math.max(p[1],o[1]))));
+      for(let k=0;k<7;k++){const u=-W/2+W*(k+.5)/7+rn(-.12,.12),h=rn(.3,.55);rock(px+(nx?rn(-.16,.16):u),top-h/2+rn(-.05,.03),pz+(nz?rn(-.16,.16):u),rn(.35,.62),h,rn(.35,.62))}for(let k=0;k<4;k++){const u=rn(-W/2,W/2),w=rn(.12,.26);rock(px+(nx?rn(-.2,.35)*nx:u),top-.2+rn(0,.12),pz+(nz?rn(-.2,.35)*nz:u),w,w,w)}}
+    if(!pos.length)continue;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));const m=new THREE.Mesh(g,PLAIN);m.position.set(F.x,F.y,F.z);m.rotation.y=F.q*1.5708;m.castShadow=m.receiveShadow=true;m.userData.prop=true;scene.add(m);F.ramps.push(m)}
+  solids.push(...F.sol);grid=null}
 const brkGone=o=>{scene.remove(o);o.traverse(m=>m.isMesh&&m.geometry.dispose())};
 function fly(c,v,wait=0,by){if(!c.o.parent)scene.add(c.o);const s=c.s,a=s.x<s.y?(s.x<s.z?0:2):s.y<s.z?1:2,thin=Math.min(s.x,s.y,s.z),m=1/Math.max(1,Math.max(s.x,s.y,s.z)*.8);
   shards.push({o:c.o,v,ax:new V(R(-1,1),R(-1,1),R(-1,1)).normalize(),w:R(2,9)*m,wait,thin:Math.max(.04,Math.min(thin,.9)*.4),a,size:Math.max(s.x,s.y,s.z),st:0,k:0,by})}
@@ -656,17 +675,17 @@ function brkSay(B,c,amt){const far=Math.hypot(c.x-me.x,c.z-me.z);if(far<70)boom(
 function brkBreak(B,p,by,pow=5){
   if(B.down)return;B.down=true;const c=B.hb.getCenter(new V),s=B.hb.getSize(new V);if(!p)p=c.clone().setY(B.hb.min.y);
   if(B.cloth){unsolid(B.boxes);B.fold=.001;dust(c.x,B.hb.min.y+1,c.z,8,2.4);brkSay(B,c,.25);return}
-  if(B.cells){const top=Math.max(...B.cells.map(q=>q.j));for(const q of B.cells)if(!q.dead){q.dead=true;unsolid(q.solid);fly(q,new V((q.c.x-c.x)*R(0,.35),R(-1,1),(q.c.z-c.z)*R(0,.35)),.12+q.j*.07+R(0,.3),by)}unsolid(B.boxes);if(B.steps)unsolid(B.steps);
+  if(B.church)CHF.t=.15;if(B.cells){const top=Math.max(...B.cells.map(q=>q.j));for(const q of B.cells)if(!q.dead){q.dead=true;unsolid(q.solid);fly(q,new V((q.c.x-c.x)*R(0,.35),R(-1,1),(q.c.z-c.z)*R(0,.35)),.12+q.j*.07+R(0,.3),by)}unsolid(B.boxes);if(B.steps)unsolid(B.steps);
     for(let i=0;i<(MOBILE?8:16);i++)dust(R(B.hb.min.x,B.hb.max.x),B.hb.min.y+R(.5,2.5),R(B.hb.min.z,B.hb.max.z),1,3);if(B.stone)for(let i=0;i<4;i++)blocks(B,MOBILE?4:9,new V(R(B.hb.min.x+1,B.hb.max.x-1),B.hb.min.y+1.5,R(B.hb.min.z+1,B.hb.max.z-1)),2.4,.8);brkSay(B,c,1.1);quake=Math.max(quake,Math.min(.8,10/(Math.hypot(c.x-me.x,c.z-me.z)+6)));return}
   if(B.truck&&truck&&B.o[0]===truck.g){const no=new Set([...units.map(u=>u.g),...cars.map(c=>c.g),...booms.map(b=>b.o),...shards.map(b=>b.o),...B.o,vm]);for(const g of scene.children){if(no.has(g)||!g.visible||g.isMesh||Math.hypot(g.position.x-TX,g.position.z-TZ)>9||g.isLight||g.isPoints||g.isSprite||g.userData.prop||g.userData.blood)continue;const q=new THREE.Box3().setFromObject(g);if(q.isEmpty())continue;const z=q.getSize(new V),m=q.getCenter(new V);if(Math.max(z.x,z.y,z.z)<3.5&&B.hb.distanceToPoint(m)<.8&&m.y>gy(m.x,m.z)+.5)g.visible=false}}unsolid(B.boxes);const L=B.o.length?carve(B,B.cell):[];brkHide(B);if(B.guns){B.guns.user=null;if(me.gun===B.guns)me.gun=null}
   const max=MOBILE?14:34;L.sort((a,b)=>b.s.lengthSq()-a.s.lengthSq());L.forEach((q,i)=>{if(i>=max){brkGone(q.o);return}const d=q.c.clone().sub(p);d.y=0;const l=d.length()||1;d.multiplyScalar(R(.4,1)*pow/l);d.y=R(.25,.9)*pow*(.4+(q.c.y-B.hb.min.y)*.25);fly(q,d,0,by)});
   dust(c.x,B.hb.min.y+.6,c.z,Math.min(7,3+s.x|0),Math.min(2.4,.6+s.x*.4));if(!B.inst)debris(B.hb,Math.min(10,4+s.x*2|0),B.chip||0x6b4a2e);
   if(B.red)brkFuse.push({t:R(.05,.3),p:c.clone(),by});else if(B.fuel){fireburst(c.clone(),.9);boom(Math.hypot(c.x-me.x,c.z-me.z),.9)}else brkSay(B,c,.18)}
 const brkCut=B=>carve(B,MOBILE?B.cell*1.3:B.cell);
-function brkOpen(B){B.cells=B.pre||brkCut(B);B.pre=null;unsolid(B.boxes);for(const m of B.o)m.visible=false;const base=B.base??B.hb.min.y;
+function brkOpen(B){B.cells=B.pre||brkCut(B);B.pre=null;unsolid(B.boxes);for(const m of B.o)m.visible=false;if(B.church)CHF.m.visible=true;const base=B.base??B.hb.min.y;
   for(const q of B.cells){scene.add(q.o);q.solid=q.box.max.y>base+1.1&&q.s.x+q.s.z>.5?[q.box]:[];solids.push(...q.solid);q.low=q.box.min.y<base+1.2}
   B.map=new Map(B.cells.map(q=>[q.i+','+q.j+','+q.l,q]));B.n=B.cells.length;grid=null}
-function brkHole(B,p,r,by){ // knock out what is near, then drop whatever has lost its footing
+function brkHole(B,p,r,by){if(B.church)CHF.t=.15; // knock out what is near, then drop whatever has lost its footing
   if(!B.cells)brkOpen(B);const drop=(q,v,w)=>{q.dead=true;unsolid(q.solid);fly(q,v,w,by)};let hit=0,j0=1e9;
   for(const q of B.cells)if(!q.dead&&(q.box.distanceToPoint(p)<r*.35||q.c.distanceTo(p)<r)){hit++;j0=Math.min(j0,q.j);const d=q.c.clone().sub(p).normalize();drop(q,new V(d.x*R(2,7),R(1,6),d.z*R(2,7)),0)}
   if(!hit)return;dust(p.x,p.y+.5,p.z,7,2);if(B.stone&&B.n)blocks(B,MOBILE?3:7,p,1.4,0);
@@ -677,7 +696,7 @@ function brkHole(B,p,r,by){ // knock out what is near, then drop whatever has lo
     for(const q of B.cells)if(!q.dead&&!seen.has(q)){ch=1;drop(q,new V(R(-.6,.6),0,R(-.6,.6)),.05+R(0,.4))}
     if(!ch)break}
   if(B.cells.filter(q=>!q.dead).length<B.n*.42)brkBreak(B,p,by)}
-function brkBlast(p,pow,rad,by){
+function brkBlast(p,pow,rad,by){if(CHF&&CHF.m.visible&&Math.hypot(p.x-CHF.x,p.z-CHF.z)<17)CHF.t=.15;
   for(const B of BRK){if(B.down||B.hb.distanceToPoint(p)>rad||!brkLive(B))continue;const d=B.cells?0:brkDist(B,p);if(d>rad)continue;
     if(B.big){if(pow>200)brkHole(B,p,2.5,by);else if(B.cells||d<.9)brkHole(B,p,1.25,by);continue}
     B.hp-=pow*(1-.6*d/rad);if(B.hp<=0&&B.cart&&!B.wr&&pow<200)cartDown(B,by);else if(B.hp<=0)brkBreak(B,p,by,pow>200?9:6)}
@@ -713,20 +732,21 @@ function brkRam(c,x,z,r,v){const P=new V(x,(c.y||gy(x,z))+.7,z);for(const B of B
     if(B.big){if(c.tank&&c.driver===me&&Math.abs(v)>1.2){const d=B.cells?Math.min(...B.cells.filter(q=>!q.dead&&q.solid.length).map(q=>q.box.distanceToPoint(P))):brkDist(B,P);if(d<r&&!(c.ramT>t)){c.ramT=t+.35;brkHole(B,P.clone().setY(P.y+.6),1.7,me);c.v*=.6}}continue}
     if(brkDist(B,P)>r||!c.tank&&(B.hp0>190||B.hard))continue;brkBreak(B,new V(c.x,P.y,c.z),c.driver||null,Math.min(7,2+Math.abs(v)*.6));if(!c.tank)c.v*=.65}}
 const flatQ=new THREE.Quaternion(),flatV=new V;
-function brkTick(dt){cartTick(dt);
+function brkTick(dt){cartTick(dt);if(CHF&&CHF.t>0&&(CHF.t-=dt)<=0){const B=BRK.find(b=>b.church);B&&B.cells&&churchRamps(B)}
   for(let i=brkFuse.length-1;i>=0;i--){const f=brkFuse[i];if((f.t-=dt)<=0){brkFuse.splice(i,1);nadeBlast(f.p,f.by,!!(f.by&&f.by.remote));fireburst(f.p.clone(),.7)}}
   for(const B of BRK)if(B.fold&&B.fold<1){B.fold=Math.min(1,B.fold+dt*1.5);const k=B.fold,e=k*k*(3-2*k),m=B.o[0];m.scale.set(1+.07*e,1-.9*e+.03*Math.sin(k*9)*(1-k),1+.05*e)}
   let still=0;for(let i=shards.length-1;i>=0;i--){const q=shards[i],o=q.o.position;if(q.wait>0){q.wait-=dt;continue}
-    if(q.st===2){if(((brkTick.n=(brkTick.n|0)+1)&63)===0&&o.y>gy(o.x,o.z)+q.thin+.12){q.st=0;q.b=1;q.w=.3;q.v.set(0,0,0);continue}if(++still>(MOBILE?45:130))q.st=3;continue}
+    if(q.st===2){if(((brkTick.n=(brkTick.n|0)+1)&63)===0&&o.y>brkGy(o.x,o.z)+q.thin+.12){q.st=0;q.b=1;q.w=.3;q.v.set(0,0,0);continue}if(++still>(MOBILE?45:130))q.st=3;continue}
     if(q.st===3){q.k+=dt;o.y-=dt*q.size*.5;if(q.k>2){brkGone(q.o);shards.splice(i,1)}continue}
-    if(q.st===1){q.k+=dt;q.o.quaternion.slerp(q.to,Math.min(1,dt*9));const y=gy(o.x,o.z)+q.thin;o.y+=(y-o.y)*Math.min(1,dt*10);if(q.k>.6){q.st=2;q.k=0}continue}
-    q.v.y-=17*dt;o.addScaledVector(q.v,dt);q.o.quaternion.premultiply(flatQ.setFromAxisAngle(q.ax,q.w*dt));const y=gy(o.x,o.z)+Math.max(q.thin,q.size*.22);
+    if(q.st===1){q.k+=dt;q.o.quaternion.slerp(q.to,Math.min(1,dt*9));const y=brkGy(o.x,o.z)+q.thin;o.y+=(y-o.y)*Math.min(1,dt*10);if(q.k>.6){q.st=2;q.k=0}continue}
+    q.v.y-=17*dt;o.addScaledVector(q.v,dt);q.o.quaternion.premultiply(flatQ.setFromAxisAngle(q.ax,q.w*dt));const y=brkGy(o.x,o.z)+Math.max(q.thin,q.size*.22);
     if(o.y<y){o.y=y;if(q.v.y<-6&&q.size>1.1){if(Math.random()<.5)dust(o.x,y,o.z,1,1);for(const u of units)if(!u.dead&&!u.car&&!u.remote&&Math.abs(u.x-o.x)<q.size*.6&&Math.abs(u.z-o.z)<q.size*.6&&u.y<o.y+1&&!(u.brk>t)){u.brk=t+.6;hurt(u,30,null,'falling rubble')}}
       if(q.v.y<-5&&!q.b){q.b=1;q.v.set(q.v.x*.5,q.v.y*-.22,q.v.z*.5);q.w*=.5}
       else{q.st=1;q.k=0;flatV.set(q.a===0?1:0,q.a===1?1:0,q.a===2?1:0).applyQuaternion(q.o.quaternion);q.to=new THREE.Quaternion().setFromUnitVectors(flatV.clone(),new V(R(-.12,.12),flatV.y<0?-1:1,R(-.12,.12)).normalize()).multiply(q.o.quaternion)}}}}
 function brkUp(){ // a new match: everything whole again
   for(const q of shards)brkGone(q.o);shards=[];brkFuse=[];
   for(const e of INST)if(e.gone.size){for(const[i,M]of e.gone)e.m.setMatrixAt(i,M);e.gone.clear();e.m.instanceMatrix.needsUpdate=true}
+  if(CHF){CHF.m.visible=false;CHF.t=0;CHF.ramps.forEach(m=>{scene.remove(m);m.geometry.dispose()});CHF.ramps=[];unsolid(CHF.sol);CHF.sol=[]}
   for(const B of BRK){cartUp(B);B.hp=B.hp0;if(!B.down&&!B.cells)continue;if(B.cells){for(const q of B.cells){unsolid(q.solid);if(!q.dead)brkGone(q.o)}B.cells=null;B.map=null}
     unsolid(B.boxes);solids.push(...B.boxes);if(B.steps){unsolid(B.steps);solids.push(...B.steps)}B.down=false;if(B.fold){B.fold=0;B.o[0].scale.set(1,1,1)}for(const m of B.o)m.visible=true}
   for(const B of BRK)if(B.thick&&!B.pre)B.pre=brkCut(B); // the church is cut up ahead of time, so the first shell does not stall the game
@@ -746,19 +766,19 @@ function crateStack(g,kind=Math.random()*4|0){const S=[],put=(x,y,z,k,r)=>{const
 const TENTW=[[-1.86,0,.35,4.9,2.4],[1.86,0,.35,4.9,2.4],[0,-2.45,3.8,.3,2.4],[-1.22,2.2,1.2,.3,2.4],[1.22,2.2,1.2,.3,2.4]];
 const CAMPS=[];window.campCut=window.campCut||[];
 {const flat=(x,z,r)=>{let lo=1e9,hi=-1e9;for(let a=0;a<6.28;a+=.52)for(const q of[r*.5,r]){const y=gy(x+Math.cos(a)*q,z+Math.sin(a)*q);lo=Math.min(lo,y);hi=Math.max(hi,y)}return hi-lo<.45},free=(x,z,r)=>roadGap(x,z)>r+1.5&&!inHouse(x,z,9+r)&&toTrench(x,z)>r+3&&Math.hypot(x,z)<SIZE*.86&&flat(x,z,r)&&!solids.some(b=>x+r>b.min.x&&x-r<b.max.x&&z+r>b.min.z&&z-r<b.max.z);
-  const turn=(x,z,q)=>q===0?[x,z]:q===1?[z,-x]:q===2?[-x,-z]:[-z,x],wall=(x,z,q,W,y)=>{for(const[a,b,w,d,h]of W){const[c,e]=turn(a,b,q);const s=q%2?[d,w]:[w,d];solids.push(new THREE.Box3(new V(x+c-s[0]/2,y-.5,z+e-s[1]/2),new V(x+c+s[0]/2,y+h,z+e+s[1]/2)))}};
+  const turn=(x,z,q)=>q===0?[x,z]:q===1?[z,-x]:q===2?[-x,-z]:[-z,x],wall=(x,z,q,W,y)=>{for(const[a,b,w,d,h]of W){const[c,e]=turn(a,b,q);const s=q%2?[d,w]:[w,d];solids.push(new THREE.Box3(new V(x+c-s[0]/2,y+Math.min(-.5,h-.6),z+e-s[1]/2),new V(x+c+s[0]/2,y+h,z+e+s[1]/2)))}};
   const pile=(x,z)=>{const g=new THREE.Group(),y=gy(x,z);g.position.set(x,y-.04,z);const q=Math.random()*4|0;g.rotation.y=q*1.5708;const S=crateStack(g);g.userData.prop=true;scene.add(g);{const s0=solids.length;wall(x,z,q,S,y);brk([g],solids.slice(s0),{big:false,hp:100,cell:.5})}window.campCut=(window.campCut||[]);campCut.push([x,z,1.6])};
   const tent=(x,z,q)=>{const m=new THREE.Mesh(TNT.part('tent'),TNT.mat),y=gy(x,z);m.position.set(x,y+.05,z);m.rotation.y=q*1.5708;m.castShadow=m.receiveShadow=true;m.userData.prop=true;scene.add(m);lodp(m,TNT,'far',38);{const s0=solids.length;wall(x,z,q,TENTW,y);brk([m],solids.slice(s0),{big:false,cloth:true,hp:90})}window.campCut=(window.campCut||[]);campCut.push([x,z,3.6])};
   const barrels=(x,z)=>{const g=new THREE.Group(),y=gy(x,z),n=2+(Math.random()*3|0),S=[];g.position.set(x,y-.03,z);[[0,0],[.66,.08],[.3,.62],[-.42,.55]].slice(0,n).forEach(([a,b])=>{drumAt(g,a,0,b,Math.random()<.3);S.push([a,b,.56,.56,.9])});if(Math.random()<.5)drumAt(g,-.95,0,-.3,Math.random()<.4,R(0,3));g.userData.prop=true;scene.add(g);{const s0=solids.length;wall(x,z,0,S,y);brk([g],solids.slice(s0),{big:false,hp:45,cell:.34,chip:0x3c4038})}campCut.push([x,z,1.4])};
   {let best=null;for(let i=0;i<5000;i++){const x=R(-150,150),z=R(-150,150),q=Math.random()*4|0;if(roadGap(x,z)<13.5||inHouse(x,z,18)||toTrench(x,z)<13)continue;let lo=1e9,hi=-1e9;for(let a=-9;a<=9;a+=3)for(let b=-9;b<=9;b+=3){const y=gy(x+a,z+b);lo=Math.min(lo,y);hi=Math.max(hi,y)}if(solids.some(b=>x+9.5>b.min.x&&x-9.5<b.max.x&&z+9.5>b.min.z&&z-9.5<b.max.z))continue;const w=(hi-lo)*60+Math.hypot(x,z)*.4;if(hi-lo<1.3&&(!best||w<best[0]))best=[w,x,z,q,lo,hi]}
     if(best){const[,x,z,q,lo,hi]=best,y=(lo+hi)/2-.1,m=new THREE.Mesh(CHU.part('church'),CHU.mat);m.position.set(x,y,z);m.rotation.y=q*1.5708;m.castShadow=m.receiveShadow=true;m.userData.prop=true;{const b=new THREE.Mesh(CHU.part('church2'),CHU.mat);b.castShadow=b.receiveShadow=true;b.userData.prop=true;m.add(b);lodp(b,null,'',70)}scene.add(m);window.CHURCH=[x,z,q,y];
       CHU.mat.shadowSide=1;const s0=solids.length;wall(x,z,q,[[.6,0,15.9,7.8,5.2],[.6,0,15.6,4.6,7.6],[.6,0,15.6,1.6,10],[-1.6,-4.2,4.4,4.6,13.5]],y);
-      {const B=brk([m],solids.slice(s0),{big:true,cell:2.4,base:y,depth:.55,thick:(()=>{return(a,b,c)=>{ // outer faces of the walls only, not the trim
+      {const B=brk([m],solids.slice(s0),{big:true,church:true,cell:2.4,base:y,depth:.55,thick:(()=>{return(a,b,c)=>{ // outer faces of the walls only, not the trim
         if(Math.abs(a[4])>.35)return 0;const ar=new V(b[0]-a[0],b[1]-a[1],b[2]-a[2]).cross(new V(c[0]-a[0],c[1]-a[1],c[2]-a[2])).length()/2;if(ar<.12)return 0;const w=(a,b)=>turn(a,b,(4-q)%4),[lx,lz]=w((a[0]+b[0]+c[0])/3-x,(a[2]+b[2]+c[2])/3-z),[nx,nz]=w(a[3],a[5]),tw=lz<-4.05&&lx>-4&&lx<.7;
         return nx*(lx-(tw?-1.6:.6))+nz*(lz-(tw?-4.2:0))>.5?1:0}})(),stone:[0xa8977a,0x8f8066,0x9c8a6c,0x7d705c]}),s1=solids.length,S=[[8.75,-.1,2.3,4,.29],[8.55,-.13,1.9,3.3,.585],[8.35,-.1,1.5,2.65,.935]];
         // on a slope a few more steps carry on down to the ground
         for(let n=1;n<5;n++){const e=9.9+n*.42,[a,b]=turn(e+.3,-.1,q);if(y+.29-(n-1)*.29-gy(x+a,z+b)<.42)break;const h=.29-n*.29;box(2.3+n*.42,.9,4+n*.3,0x8d877a,8.75+n*.21,h-.45,-.1,m).userData.prop=true;S.push([8.75+n*.21,-.1,2.3+n*.42,4+n*.3,h])}
-        wall(x,z,q,S,y);if(B)B.steps=solids.slice(s1)}campCut.push([x,z,9.6]);campCut.push([x+turn(-1.6,-4.2,q)[0],z+turn(-1.6,-4.2,q)[1],4])}}
+        wall(x,z,q,S,y);if(B)B.steps=solids.slice(s1);churchFloor(x,z,q,y,turn)}campCut.push([x,z,9.6]);campCut.push([x+turn(-1.6,-4.2,q)[0],z+turn(-1.6,-4.2,q)[1],4])}}
   const cart=(x,z)=>{const m=new THREE.Mesh(CRTW.part('cart'),CRTW.mat),q=Math.random()*4|0,y=gy(x,z);m.position.set(x,y-.02,z);m.rotation.y=q*1.5708+R(-.12,.12);m.castShadow=m.receiveShadow=true;m.userData.prop=true;scene.add(m);lodp(m,CRTW,'far',30);{const s0=solids.length;wall(x,z,q,[[0,-.05,2.5,1.9,1.25]],y);brk([m],solids.slice(s0),{big:false,cart:true,hp:110,cell:.6})}campCut.push([x,z,1.5])};
   for(let i=0,k=0;i<600&&k<9;i++){const[x,z]=spot();if(free(x,z,2.6)){cart(x,z);k++}}
   let n=0;for(let i=0;i<900&&n<7;i++){const[x,z]=spot(SIZE*.82);if(CAMPS.some(c=>Math.hypot(c[0]-x,c[1]-z)<45)||!free(x,z,5.2))continue;const q=Math.random()*4|0;tent(x,z,q);CAMPS.push([x,z,q]);n++;{const g=new THREE.Group(),[c,e]=turn(-1,-1.55,q);g.position.set(x+c,gy(x,z)+.05,z+e);g.rotation.y=q*1.5708+.35;const b=new THREE.Mesh(CRT.part('crate'),CRT.mat);b.scale.set(.75,.62,.6);const r=new THREE.Mesh(RADO.part('radio'),RADO.mat);r.position.y=.62;for(const o of[b,r]){o.castShadow=o.receiveShadow=true;o.userData.prop=true;g.add(o);if(o===r)lodp(r,null,'',24)}g.userData.prop=true;scene.add(g);{const s0=solids.length;wall(x,z,q,[[-1,-1.55,.8,.7,.9]],gy(x,z));brk([g],solids.slice(s0),{big:false,hp:40,cell:.28})}}
