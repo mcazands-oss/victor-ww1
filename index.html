@@ -1130,9 +1130,9 @@ function gait(q,u,dt,v,on,low,alive,near){
   if(!w){G.tw=G.py=G.gd=0;q.sway.rotation.set(0,0,0);return}
   const f=q.vx*Math.sin(h)+q.vz*Math.cos(h),s=q.vx*Math.cos(h)-q.vz*Math.sin(h);let a=v>.3?Math.atan2(s,f):0;const back=Math.abs(a)>1.9;if(back)a-=Math.sign(a)*Math.PI;
   G.tw+=(cl(a,-.85,.85)*.75*amp-G.tw)*Math.min(1,dt*8);const b=a-G.tw,dz=Math.cos(b)*(back?-1:1),dx=Math.sin(b)*(back?-1:1);
-  const S=(.7+.325*v)*(low?.8:1)*(1-.22*Math.abs(Math.sin(a)))*(back?.8:1),D=low?.54:cl(.64-.068*v,.235,.62),T=D*S,run=sm3((v-2.8)/1.6),fast=sm3((v-5.6)/1.6),fore=T*(.47-.1*run);
+  const S=(.7+.325*v)*(low?.8:1)*(1-.22*Math.abs(Math.sin(a)))*(back?.8:1),D=low?.54:cl(.64-.068*v,.235,.62),T=D*S,run=sm3((v-2.8)/1.6),fast=sm3((v-5.6)/1.6),fore=T*(.46-.13*run);
   if(dt>0)G.p=(G.p+v*dt/S)%1;const TAU=6.28319,mid=Math.cos(TAU*(G.p-D/2)),two=Math.cos(2*TAU*(G.p-D/2));
-  const py=G.py=(.05+.03*run)*Math.cos(TAU*G.p)*amp*dz,roll=.008*mid*amp,sy=(-.03-.045*run-.015*fast+two*(.010*(1-run)-.017*run))*amp*(low?.6:1);
+  const py=G.py=(.05+.03*run)*Math.cos(TAU*G.p)*amp*dz,roll=.008*mid*amp,sy=(-.018-.004*run-.012*fast+two*(.010*(1-run)-.017*run))*amp*(low?.6:1);
   const H=low?.07:cl(.03+.031*v,.05,.27),toe=(.62+.2*run)*(low?.8:1),hs=-.28*(1-run)-.06*run;
   // on uneven ground each boot finds its own height and the hips follow the lower one
   if(near&&u){const c=Math.cos(h),n=Math.sin(h);let lo=9;for(const i of[0,1]){const lx=(i?.1:-.1),g=gy(u.x+lx*c,u.z-lx*n)-u.y,k=Math.abs(g)<.32?g:0;G.gl[i]+=(k-G.gl[i])*Math.min(1,dt*10);lo=Math.min(lo,G.gl[i])}G.gd=Math.min(0,lo)}else{G.gl[0]=G.gl[1]=G.gd=0}
