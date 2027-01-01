@@ -1143,11 +1143,11 @@ function gait(q,u,dt,v,on,low,alive,near){
     else{const k=(p-D)/(1-D),k2=k*k,k3=k2*k,tan=-S*(1-D)*.42;al=(2*k3-3*k2+1)*(fore-T)+(k3-2*k2+k)*tan+(3*k2-2*k3)*fore+(k3-k2)*tan;up=H*Math.sin(Math.PI*Math.pow(k,.78));th=k<.6?toe*(1-k*.55)+fast*.28*Math.sin(k*5.2):toe*.67*(1-(k-.6)/.4)+hs*(k-.6)/.4}
     if(back)th=th>0?th*.6:-th*.6;al*=amp;up*=amp;th*=amp;
     const ay=th>=0?.09*Math.cos(th)+.13*Math.sin(th):.09*Math.cos(th)-.06*Math.sin(th),az=th>=0?.09*Math.sin(th)-.13*Math.cos(th)+.13:.09*Math.sin(th)+.06*Math.cos(th)-.06;
-    const hx=i?.115:-.115,X=hx*(1+(.16+.06*run)*amp)+dx*al,Z=dz*al+az; // in the frame of the hips' heading
+    const hx=i?.115:-.115,X=hx*(1-(.12+.08*run)*amp)+dx*al,Z=dz*al+az; // in the frame of the hips' heading
     gV.set(X*ct+Z*st,ay+up+G.gl[i],-X*st+Z*ct).sub(P).applyQuaternion(gQ);gV.y-=q.body.position.y+.9;gV.x-=hx;
     const fi=Math.atan2(gV.x,-gV.y),hh=Math.hypot(gV.x,gV.y),L=cl(Math.hypot(hh,gV.z),.25,.808),fw=Math.atan2(gV.z,hh),A1=Math.acos(cl((L*L+.0405)/(.86*L),-1,1)),K=Math.PI-Math.acos(cl((.3297-L*L)/.32723,-1,1)); // thigh .43, shin .3805
     const lx=-(fw+A1),kx=Math.max(0,K-.05),hp=q.hips[i].rotation,ft=q.feet[i].rotation;hp.set(hp.x*(1-w),hp.y*(1-w),hp.z+(fi-hp.z)*w);
-    const lr=q.legs[i].rotation,kr=q.knees[i].rotation;lr.x+=(lx-lr.x)*w;kr.x+=(kx-kr.x)*w;ft.x+=(cl(th-lx-kx,-.75,.95)-ft.x)*w;ft.z+=(-fi-roll-ft.z)*w;ft.y+=((i?.15:-.15)-ft.y)*w}
+    const lr=q.legs[i].rotation,kr=q.knees[i].rotation;lr.x+=(lx-lr.x)*w;kr.x+=(kx-kr.x)*w;ft.x+=(cl(th-lx-kx,-.75,.95)-ft.x)*w;ft.z+=(-fi-roll-ft.z)*w;ft.y+=((i?.08:-.08)-ft.y)*w}
   G.run=run;G.fast=fast;G.back=back;G.v=v}
 function torso(q,u,dt,low,ready,e){ // leaning into speed and turns, shoulders against hips, and the jolt of a hit
   const G=q.gt,w=G?G.w:0,r=q.upper.rotation;
