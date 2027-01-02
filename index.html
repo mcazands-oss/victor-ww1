@@ -2743,7 +2743,7 @@ function chapters(n){
     wave('They are following you in. Hold the trench',T1,8,{size:3,lines:[['Eddie','That is a good picture you have. Keep it dry.']]}),
     {...pause_('Catch your breath',18,[['Eddie','You think they remember what we sound like? Back home?'],['You','I am starting to forget how she laughs.'],['Eddie','Then we had better get you back to hear it.']]),night:.6},
     {...flareJob('Night attack. Fire the flares so you can see them',()=>FLARES),night:1,press:{at:T1,first:9,every:14,size:2,cap:3},lines:[['Sergeant','Cannot see a thing. Get those flares up!']]},
-    {...wave('Fight them off in the flare light',T1,9,{size:3}),night:1,shelling:true},
+    {...wave('Fight them off in the flare light',T1,9,{size:3}),night:1},
     {...flareJob('The flares are dying. Send up more',()=>FLARES.slice(0,2)),night:1,press:{at:T1,first:5,every:12,size:2,cap:4}},
     {...wave('They are rushing the trench!',T1,9,{size:4,cap:6,every:10}),night:1,lines:[['Eddie','Stay by me! Do not let them over the lip!']]},
     {...pause_('Quiet again',9,[['Eddie','Still here? Good. So am I.']]),night:1}]};
